@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Family 77 Single Fighter - Dashboard RAB</title>
+  <title>Family 77 Single Fighter - Dashboard RAB & Hadiah</title>
   <style>
     * { box-sizing: border-box; }
     body { font-family: Arial, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #0f172a; }
-    .wrap { max-width: 980px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+    .wrap { max-width: 1020px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
     .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 18px; }
     h1 { margin: 0; font-size: 24px; color: #0f172a; }
     .sub { margin: 4px 0 0; color: #475569; font-size: 14px; }
@@ -40,7 +40,7 @@
     <div class="header">
       <div>
         <h1>Family 77 Single Fighter</h1>
-        <div class="sub">Dashboard RAB Anggaran Kontes Burung Berkicau</div>
+        <div class="sub">Dashboard RAB Anggaran & Hadiah Kontes Burung Berkicau</div>
       </div>
       <div class="actions no-print">
         <button class="amber" onclick="exportCSV()">Export CSV</button>
@@ -98,21 +98,39 @@
     </table>
     <button class="no-print" onclick="addRow('tblMasuk')">+ Tambah Pemasukan</button>
 
+    <h2>C. Simulasi Hadiah per Kelas (Juara 1–5)</h2>
+    <table id="tblKelas">
+      <thead>
+        <tr>
+          <th>Nama Kelas</th>
+          <th style="width:95px">Jml Kelas</th>
+          <th style="width:125px">Juara 1 (Rp)</th>
+          <th style="width:125px">Juara 2 (Rp)</th>
+          <th style="width:125px">Juara 3 (Rp)</th>
+          <th style="width:125px">Juara 4–5 (Rp)</th>
+          <th style="width:150px">Total Hadiah</th>
+          <th class="no-print" style="width:65px">Aksi</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button class="no-print" onclick="addKelasRow()">+ Tambah Kelas</button>
+
     <div class="bep-box no-print">
       <label for="targetPct"><strong>Target Tiket Terjual (%):</strong></label>
       <input type="number" id="targetPct" min="0" max="100" value="60" oninput="render()" />
       <span id="bepText"></span>
+      <span id="totalHadiahInfo" style="font-weight:bold; color:#0f172a;"></span>
     </div>
   </div>
 
   <script>
-    const KEY = "family77_dashboard_rab_v1";
+    const KEY = "family77_dashboard_rab_v2";
     const rp = (n) => "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
 
     const seed = {
       targetPct: 60,
       biaya: [
-        { nama: "Hadiah Uang Pembinaan", vol: 1, harga: 15000000 },
         { nama: "Piala / Tropi & Piagam", vol: 21, harga: 200000 },
         { nama: "Honor Juri & Korlap", vol: 8, harga: 300000 },
         { nama: "Sewa Lokasi, Tenda & Sound", vol: 1, harga: 5500000 },
@@ -123,6 +141,11 @@
         { nama: "Tiket Kelas Menengah (10 Kelas x 40 Gantangan)", vol: 400, harga: 100000 },
         { nama: "Tiket Kelas Reguler (10 Kelas x 40 Gantangan)", vol: 400, harga: 50000 },
         { nama: "Sponsor / Sewa Stand Lapak", vol: 1, harga: 2000000 }
+      ],
+      kelas: [
+        { nama: "Kelas Utama", jml: 1, j1: 2000000, j2: 1000000, j3: 500000, j45: 250000 },
+        { nama: "Kelas Menengah", jml: 10, j1: 500000, j2: 300000, j3: 150000, j45: 100000 },
+        { nama: "Kelas Reguler", jml: 10, j1: 250000, j2: 150000, j3: 100000, j45: 50000 }
       ]
     };
 
@@ -136,6 +159,22 @@
         <td class="no-print"><button class="red" onclick="this.closest('tr').remove(); render();">X</button></td>
       `;
       document.querySelector(`#${id} tbody`).appendChild(tr);
+      render(save);
+    }
+
+    function addKelasRow(k = { nama: "", jml: 1, j1: 0, j2: 0, j3: 0, j45: 0 }, save = true) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" class="knama" value="${k.nama}" oninput="saveData()"></td>
+        <td><input type="number" class="kjml" min="0" value="${k.jml}" oninput="render()"></td>
+        <td><input type="number" class="kj1" min="0" value="${k.j1}" oninput="render()"></td>
+        <td><input type="number" class="kj2" min="0" value="${k.j2}" oninput="render()"></td>
+        <td><input type="number" class="kj3" min="0" value="${k.j3}" oninput="render()"></td>
+        <td><input type="number" class="kj45" min="0" value="${k.j45}" oninput="render()"></td>
+        <td class="ksub">Rp 0</td>
+        <td class="no-print"><button class="red" onclick="this.closest('tr').remove(); render();">X</button></td>
+      `;
+      document.querySelector("#tblKelas tbody").appendChild(tr);
       render(save);
     }
 
@@ -154,21 +193,44 @@
       return { total, items };
     }
 
+    function readKelasTable() {
+      let totalHadiah = 0;
+      const items = [];
+      document.querySelectorAll("#tblKelas tbody tr").forEach((tr) => {
+        const nama = tr.querySelector(".knama").value;
+        const jml = Number(tr.querySelector(".kjml").value) || 0;
+        const j1 = Number(tr.querySelector(".kj1").value) || 0;
+        const j2 = Number(tr.querySelector(".kj2").value) || 0;
+        const j3 = Number(tr.querySelector(".kj3").value) || 0;
+        const j45 = Number(tr.querySelector(".kj45").value) || 0;
+        const perKelas = j1 + j2 + j3 + (j45 * 2);
+        const sub = jml * perKelas;
+        tr.querySelector(".ksub").textContent = rp(sub);
+        totalHadiah += sub;
+        items.push({ nama, jml, j1, j2, j3, j45, sub });
+      });
+      return { totalHadiah, items };
+    }
+
     function saveData() {
       const biaya = readTable("tblBiaya").items.map(({ nama, vol, harga }) => ({ nama, vol, harga }));
       const masuk = readTable("tblMasuk").items.map(({ nama, vol, harga }) => ({ nama, vol, harga }));
+      const kelas = readKelasTable().items.map(({ nama, jml, j1, j2, j3, j45 }) => ({ nama, jml, j1, j2, j3, j45 }));
       const targetPct = Number(document.getElementById("targetPct").value) || 0;
-      localStorage.setItem(KEY, JSON.stringify({ targetPct, biaya, masuk }));
+      localStorage.setItem(KEY, JSON.stringify({ targetPct, biaya, masuk, kelas }));
     }
 
     function render(save = true) {
       const biaya = readTable("tblBiaya");
       const masuk = readTable("tblMasuk");
+      const kelas = readKelasTable();
+      const totalPengeluaran = biaya.total + kelas.totalHadiah;
+
       const pct = Math.max(0, Math.min(100, Number(document.getElementById("targetPct").value) || 0));
       const masukTarget = masuk.total * (pct / 100);
-      const laba = masukTarget - biaya.total;
+      const laba = masukTarget - totalPengeluaran;
 
-      document.getElementById("kBiaya").textContent = rp(biaya.total);
+      document.getElementById("kBiaya").textContent = rp(totalPengeluaran);
       document.getElementById("kMasukFull").textContent = rp(masuk.total);
       document.getElementById("kMasukTarget").textContent = rp(masukTarget);
 
@@ -176,8 +238,9 @@
       elLaba.textContent = rp(laba);
       elLaba.style.color = laba >= 0 ? "#16a34a" : "#dc2626";
 
-      const bep = masuk.total > 0 ? ((biaya.total / masuk.total) * 100).toFixed(1) : 0;
+      const bep = masuk.total > 0 ? ((totalPengeluaran / masuk.total) * 100).toFixed(1) : 0;
       document.getElementById("bepText").textContent = `Estimasi titik impas (BEP): ${bep}% dari pemasukan penuh.`;
+      document.getElementById("totalHadiahInfo").textContent = `| Total Hadiah Kelas: ${rp(kelas.totalHadiah)}`;
 
       if (save) saveData();
     }
@@ -185,9 +248,11 @@
     function exportCSV() {
       const biaya = readTable("tblBiaya");
       const masuk = readTable("tblMasuk");
+      const kelas = readKelasTable();
       const rows = [
         "Kategori,Keterangan,Volume,Harga Satuan,Total",
         ...biaya.items.map((r) => `Pengeluaran,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.harga},${r.sub}`),
+        `Pengeluaran,Total Hadiah Semua Kelas,1,${kelas.totalHadiah},${kelas.totalHadiah}`,
         ...masuk.items.map((r) => `Pemasukan,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.harga},${r.sub}`)
       ];
       const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -200,14 +265,18 @@
     function loadData() {
       document.querySelector("#tblBiaya tbody").innerHTML = "";
       document.querySelector("#tblMasuk tbody").innerHTML = "";
+      document.querySelector("#tblKelas tbody").innerHTML = "";
       let data = seed;
       try {
         const saved = JSON.parse(localStorage.getItem(KEY));
-        if (saved && Array.isArray(saved.biaya) && Array.isArray(saved.masuk)) data = saved;
+        if (saved && Array.isArray(saved.biaya) && Array.isArray(saved.masuk)) {
+          data = { ...seed, ...saved };
+        }
       } catch (e) {}
       document.getElementById("targetPct").value = data.targetPct ?? 60;
       data.biaya.forEach((item) => addRow("tblBiaya", item, false));
       data.masuk.forEach((item) => addRow("tblMasuk", item, false));
+      (data.kelas || []).forEach((item) => addKelasRow(item, false));
       render(true);
     }
 
