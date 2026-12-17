@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Family 77 Single Fighter - Dashboard RAB, Hadiah & Sisa Kuota</title>
+  <title>Family 77 Single Fighter - Dashboard RAB, Hadiah & Realisasi</title>
   <style>
     * { box-sizing: border-box; }
     body { font-family: Arial, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #0f172a; }
@@ -31,7 +31,7 @@
     textarea { min-height: 76px; resize: vertical; }
     .bep-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px 14px; border-radius: 8px; margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 14px; }
     .bep-box input { width: 80px; }
-    .rekap-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 14px; border-radius: 8px; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 14px; }
+    .rekap-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 14px; border-radius: 8px; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; font-size: 14px; }
     .catatan-box { margin-top: 18px; }
     @media print {
       .no-print, button, label.btn-file { display: none !important; }
@@ -136,7 +136,8 @@
       <div><strong>Total Operasional:</strong><br><span id="rOps">Rp 0</span></div>
       <div><strong>Total Hadiah Kelas:</strong><br><span id="rHadiah">Rp 0</span></div>
       <div><strong>Pemasukan Realisasi (Terjual):</strong><br><span id="rRealisasi">Rp 0</span></div>
-      <div><strong>Total Tiket Terjual / Sisa:</strong><br><span id="rTerjual">0 / 0 (Sisa 0)</span></div>
+      <div><strong>Selisih Realisasi vs Pengeluaran:</strong><br><span id="rSelisihReal">Rp 0</span></div>
+      <div><strong>Total Kelas & Kuota Tiket:</strong><br><span id="rKelasKuota">0 Kelas / 0 Tiket</span></div>
       <div><strong>Status Target:</strong><br><span id="rStatus">-</span></div>
     </div>
 
@@ -147,7 +148,7 @@
   </div>
 
   <script>
-    const KEY = "family77_dashboard_rab_v6";
+    const KEY = "family77_dashboard_rab_v7";
     const rp = (n) => "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
 
     const seed = {
@@ -258,6 +259,7 @@
 
     function readKelasTable() {
       let totalHadiah = 0;
+      let totalKelas = 0;
       const items = [];
       document.querySelectorAll("#tblKelas tbody tr").forEach((tr) => {
         const nama = tr.querySelector(".knama").value;
@@ -270,9 +272,10 @@
         const sub = jml * perKelas;
         tr.querySelector(".ksub").textContent = rp(sub);
         totalHadiah += sub;
+        totalKelas += jml;
         items.push({ nama, jml, j1, j2, j3, j45, sub });
       });
-      return { totalHadiah, items };
+      return { totalHadiah, totalKelas, items };
     }
 
     function getCurrentData() {
@@ -298,6 +301,7 @@
       const pct = Math.max(0, Math.min(100, Number(document.getElementById("targetPct").value) || 0));
       const masukTarget = masuk.totalKuotaRp * (pct / 100);
       const laba = masukTarget - totalPengeluaran;
+      const selisihReal = masuk.totalRealisasiRp - totalPengeluaran;
 
       document.getElementById("kBiaya").textContent = rp(totalPengeluaran);
       document.getElementById("kMasukFull").textContent = rp(masuk.totalKuotaRp);
@@ -310,11 +314,15 @@
       const bep = masuk.totalKuotaRp > 0 ? ((totalPengeluaran / masuk.totalKuotaRp) * 100).toFixed(1) : 0;
       document.getElementById("bepText").textContent = `Estimasi titik impas (BEP): ${bep}% dari total kuota penuh.`;
 
-      const totalSisa = masuk.sumKuota - masuk.sumTerjual;
       document.getElementById("rOps").textContent = rp(biaya.total);
       document.getElementById("rHadiah").textContent = rp(kelas.totalHadiah);
       document.getElementById("rRealisasi").textContent = rp(masuk.totalRealisasiRp);
-      document.getElementById("rTerjual").textContent = `${masuk.sumTerjual.toLocaleString("id-ID")} / ${masuk.sumKuota.toLocaleString("id-ID")} (Sisa ${totalSisa.toLocaleString("id-ID")})`;
+
+      const elSelisihReal = document.getElementById("rSelisihReal");
+      elSelisihReal.textContent = rp(selisihReal);
+      elSelisihReal.style.color = selisihReal >= 0 ? "#16a34a" : "#dc2626";
+
+      document.getElementById("rKelasKuota").textContent = `${kelas.totalKelas.toLocaleString("id-ID")} Kelas / ${masuk.sumKuota.toLocaleString("id-ID")} Tiket`;
 
       const elStatus = document.getElementById("rStatus");
       if (laba >= 0) {
