@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Family 77 Single Fighter - Dashboard RAB, Hadiah & Realisasi</title>
+  <title>Family 77 Single Fighter - Dashboard RAB, Hadiah & Sisa Kuota</title>
   <style>
     * { box-sizing: border-box; }
     body { font-family: Arial, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #0f172a; }
-    .wrap { max-width: 1080px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+    .wrap { max-width: 1120px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
     .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 18px; }
     h1 { margin: 0; font-size: 24px; color: #0f172a; }
     .sub { margin: 4px 0 0; color: #475569; font-size: 14px; }
@@ -27,14 +27,17 @@
     table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
     th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
     th { background: #1e3a8a; color: #fff; font-size: 13px; }
-    input[type="text"], input[type="number"] { width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; }
+    input[type="text"], input[type="number"], textarea { width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; font-family: Arial, sans-serif; }
+    textarea { min-height: 76px; resize: vertical; }
     .bep-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px 14px; border-radius: 8px; margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 14px; }
     .bep-box input { width: 80px; }
     .rekap-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 14px; border-radius: 8px; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 14px; }
+    .catatan-box { margin-top: 18px; }
     @media print {
       .no-print, button, label.btn-file { display: none !important; }
       body { background: #fff; padding: 0; }
       .wrap { box-shadow: none; }
+      textarea { border: none; padding: 0; }
     }
   </style>
 </head>
@@ -93,10 +96,11 @@
       <thead>
         <tr>
           <th>Sumber Pemasukan</th>
-          <th style="width:95px">Kuota</th>
-          <th style="width:105px">Terjual</th>
-          <th style="width:145px">Harga (Rp)</th>
-          <th style="width:155px">Total Kuota (Rp)</th>
+          <th style="width:90px">Kuota</th>
+          <th style="width:95px">Terjual</th>
+          <th style="width:90px">Sisa</th>
+          <th style="width:140px">Harga (Rp)</th>
+          <th style="width:150px">Total Kuota (Rp)</th>
           <th class="no-print" style="width:65px">Aksi</th>
         </tr>
       </thead>
@@ -132,17 +136,23 @@
       <div><strong>Total Operasional:</strong><br><span id="rOps">Rp 0</span></div>
       <div><strong>Total Hadiah Kelas:</strong><br><span id="rHadiah">Rp 0</span></div>
       <div><strong>Pemasukan Realisasi (Terjual):</strong><br><span id="rRealisasi">Rp 0</span></div>
-      <div><strong>Total Tiket Terjual:</strong><br><span id="rTerjual">0 / 0</span></div>
+      <div><strong>Total Tiket Terjual / Sisa:</strong><br><span id="rTerjual">0 / 0 (Sisa 0)</span></div>
       <div><strong>Status Target:</strong><br><span id="rStatus">-</span></div>
+    </div>
+
+    <div class="catatan-box">
+      <h2>D. Catatan Lomba & Panitia</h2>
+      <textarea id="catatanLomba" placeholder="Tulis jadwal lomba, lokasi gantangan, pembagian tugas panitia, atau catatan penting lainnya..." oninput="saveData()"></textarea>
     </div>
   </div>
 
   <script>
-    const KEY = "family77_dashboard_rab_v5";
+    const KEY = "family77_dashboard_rab_v6";
     const rp = (n) => "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
 
     const seed = {
       targetPct: 60,
+      catatan: "Event: Family 77 Single Fighter — Pastikan konfirmasi juri, perizinan, dan kuota gantangan per kelas.",
       biaya: [
         { nama: "Piala / Tropi & Piagam", vol: 21, harga: 200000 },
         { nama: "Honor Juri & Korlap", vol: 8, harga: 300000 },
@@ -181,6 +191,7 @@
         <td><input type="text" class="mnama" value="${row.nama}" oninput="saveData()"></td>
         <td><input type="number" class="mvol" min="0" value="${row.vol}" oninput="render()"></td>
         <td><input type="number" class="mterjual" min="0" value="${row.terjual ?? 0}" oninput="render()"></td>
+        <td class="msisa">0</td>
         <td><input type="number" class="mharga" min="0" value="${row.harga}" oninput="render()"></td>
         <td class="msub">Rp 0</td>
         <td class="no-print"><button class="red" onclick="this.closest('tr').remove(); render();">X</button></td>
@@ -230,15 +241,17 @@
         const nama = tr.querySelector(".mnama").value;
         const vol = Number(tr.querySelector(".mvol").value) || 0;
         const terjual = Number(tr.querySelector(".mterjual").value) || 0;
+        const sisa = vol - terjual;
         const harga = Number(tr.querySelector(".mharga").value) || 0;
         const subKuota = vol * harga;
         const subReal = terjual * harga;
+        tr.querySelector(".msisa").textContent = sisa.toLocaleString("id-ID");
         tr.querySelector(".msub").textContent = rp(subKuota);
         totalKuotaRp += subKuota;
         totalRealisasiRp += subReal;
         sumKuota += vol;
         sumTerjual += terjual;
-        items.push({ nama, vol, terjual, harga, subKuota, subReal });
+        items.push({ nama, vol, terjual, sisa, harga, subKuota, subReal });
       });
       return { totalKuotaRp, totalRealisasiRp, sumKuota, sumTerjual, items };
     }
@@ -265,6 +278,7 @@
     function getCurrentData() {
       return {
         targetPct: Number(document.getElementById("targetPct").value) || 0,
+        catatan: document.getElementById("catatanLomba").value,
         biaya: readBiayaTable().items.map(({ nama, vol, harga }) => ({ nama, vol, harga })),
         masuk: readMasukTable().items.map(({ nama, vol, terjual, harga }) => ({ nama, vol, terjual, harga })),
         kelas: readKelasTable().items.map(({ nama, jml, j1, j2, j3, j45 }) => ({ nama, jml, j1, j2, j3, j45 }))
@@ -296,10 +310,11 @@
       const bep = masuk.totalKuotaRp > 0 ? ((totalPengeluaran / masuk.totalKuotaRp) * 100).toFixed(1) : 0;
       document.getElementById("bepText").textContent = `Estimasi titik impas (BEP): ${bep}% dari total kuota penuh.`;
 
+      const totalSisa = masuk.sumKuota - masuk.sumTerjual;
       document.getElementById("rOps").textContent = rp(biaya.total);
       document.getElementById("rHadiah").textContent = rp(kelas.totalHadiah);
       document.getElementById("rRealisasi").textContent = rp(masuk.totalRealisasiRp);
-      document.getElementById("rTerjual").textContent = `${masuk.sumTerjual.toLocaleString("id-ID")} / ${masuk.sumKuota.toLocaleString("id-ID")}`;
+      document.getElementById("rTerjual").textContent = `${masuk.sumTerjual.toLocaleString("id-ID")} / ${masuk.sumKuota.toLocaleString("id-ID")} (Sisa ${totalSisa.toLocaleString("id-ID")})`;
 
       const elStatus = document.getElementById("rStatus");
       if (laba >= 0) {
@@ -318,10 +333,10 @@
       const masuk = readMasukTable();
       const kelas = readKelasTable();
       const rows = [
-        "Kategori,Keterangan,Kuota/Volume,Terjual,Harga Satuan,Total Kuota,Total Realisasi",
-        ...biaya.items.map((r) => `Operasional,"${r.nama.replace(/"/g, '""')}",${r.vol},,${r.harga},${r.sub},`),
-        `Hadiah,Total Hadiah Semua Kelas,1,,${kelas.totalHadiah},${kelas.totalHadiah},`,
-        ...masuk.items.map((r) => `Pemasukan,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.terjual},${r.harga},${r.subKuota},${r.subReal}`)
+        "Kategori,Keterangan,Kuota/Volume,Terjual,Sisa,Harga Satuan,Total Kuota,Total Realisasi",
+        ...biaya.items.map((r) => `Operasional,"${r.nama.replace(/"/g, '""')}",${r.vol},,,${r.harga},${r.sub},`),
+        `Hadiah,Total Hadiah Semua Kelas,1,,,,${kelas.totalHadiah},`,
+        ...masuk.items.map((r) => `Pemasukan,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.terjual},${r.sisa},${r.harga},${r.subKuota},${r.subReal}`)
       ];
       const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
@@ -367,6 +382,7 @@
         }
       } catch (e) {}
       document.getElementById("targetPct").value = data.targetPct ?? 60;
+      document.getElementById("catatanLomba").value = data.catatan ?? seed.catatan;
       data.biaya.forEach((item) => addRow("tblBiaya", item, false));
       data.masuk.forEach((item) => addMasukRow(item, false));
       (data.kelas || []).forEach((item) => addKelasRow(item, false));
