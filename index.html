@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Family 77 Single Fighter - Dashboard RAB, Hadiah & Realisasi</title>
+  <title>Family 77 Single Fighter - Dashboard RAB & Realisasi</title>
   <style>
     * { box-sizing: border-box; }
     body { font-family: Arial, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #0f172a; }
@@ -19,7 +19,7 @@
     button.red { background: #dc2626; padding: 5px 10px; }
     label.btn-file { background: #0f766e; }
     input[type="file"] { display: none; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px; }
     .card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; }
     .card small { display: block; color: #475569; font-size: 12px; margin-bottom: 6px; }
     .card strong { font-size: 18px; }
@@ -29,9 +29,7 @@
     th { background: #1e3a8a; color: #fff; font-size: 13px; }
     input[type="text"], input[type="number"], textarea { width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; font-family: Arial, sans-serif; }
     textarea { min-height: 76px; resize: vertical; }
-    .bep-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px 14px; border-radius: 8px; margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 14px; }
-    .bep-box input { width: 80px; }
-    .rekap-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 14px; border-radius: 8px; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; font-size: 14px; }
+    .rekap-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 14px; border-radius: 8px; margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; font-size: 14px; }
     .catatan-box { margin-top: 18px; }
     @media print {
       .no-print, button, label.btn-file { display: none !important; }
@@ -63,15 +61,15 @@
         <strong id="kBiaya">Rp 0</strong>
       </div>
       <div class="card">
-        <small>Total Kuota Pemasukan (100%)</small>
+        <small>Total Kuota Pemasukan (Jika Penuh)</small>
         <strong id="kMasukFull">Rp 0</strong>
       </div>
       <div class="card">
-        <small id="lblRealisasiCard">Pemasukan Realisasi (0%)</small>
+        <small>Pemasukan Terjual (Realisasi)</small>
         <strong id="kMasukReal">Rp 0</strong>
       </div>
       <div class="card">
-        <small>Selisih Realisasi (Laba / Rugi)</small>
+        <small>Sisa / Laba (Terjual − Pengeluaran)</small>
         <strong id="kLabaReal">Rp 0</strong>
       </div>
     </div>
@@ -126,20 +124,12 @@
     </table>
     <button class="no-print" onclick="addKelasRow()">+ Tambah Kelas</button>
 
-    <div class="bep-box no-print">
-      <label for="targetPct"><strong>Simulasi Target Tiket Terjual (%):</strong></label>
-      <input type="number" id="targetPct" min="0" max="100" value="60" oninput="render()" />
-      <span id="simTargetText"></span>
-      <span id="bepText"></span>
-    </div>
-
     <div class="rekap-box">
       <div><strong>Total Operasional:</strong><br><span id="rOps">Rp 0</span></div>
       <div><strong>Total Hadiah Kelas:</strong><br><span id="rHadiah">Rp 0</span></div>
-      <div><strong>Persentase Terjual Aktual:</strong><br><span id="rPctAktual">0%</span></div>
-      <div><strong>Total Tiket Terjual / Sisa:</strong><br><span id="rTerjual">0 / 0 (Sisa 0)</span></div>
-      <div><strong>Total Kelas & Kuota:</strong><br><span id="rKelasKuota">0 Kelas / 0 Tiket</span></div>
-      <div><strong>Status Realisasi:</strong><br><span id="rStatus">-</span></div>
+      <div><strong>Persentase Tiket Terjual:</strong><br><span id="rPctAktual">0%</span></div>
+      <div><strong>Tiket Terjual / Sisa:</strong><br><span id="rTerjual">0 / 0 (Sisa 0)</span></div>
+      <div><strong>Status Dana Terjual:</strong><br><span id="rStatus">-</span></div>
     </div>
 
     <div class="catatan-box">
@@ -149,11 +139,10 @@
   </div>
 
   <script>
-    const KEY = "family77_dashboard_rab_v9";
+    const KEY = "family77_dashboard_rab_v10";
     const rp = (n) => "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
 
     const seed = {
-      targetPct: 60,
       catatan: "Event: Family 77 Single Fighter — Pastikan konfirmasi juri, perizinan, dan kuota gantangan per kelas.",
       biaya: [
         { nama: "Piala / Tropi & Piagam", vol: 21, harga: 200000 },
@@ -260,7 +249,6 @@
 
     function readKelasTable() {
       let totalHadiah = 0;
-      let totalKelas = 0;
       const items = [];
       document.querySelectorAll("#tblKelas tbody tr").forEach((tr) => {
         const nama = tr.querySelector(".knama").value;
@@ -273,15 +261,13 @@
         const sub = jml * perKelas;
         tr.querySelector(".ksub").textContent = rp(sub);
         totalHadiah += sub;
-        totalKelas += jml;
         items.push({ nama, jml, j1, j2, j3, j45, sub });
       });
-      return { totalHadiah, totalKelas, items };
+      return { totalHadiah, items };
     }
 
     function getCurrentData() {
       return {
-        targetPct: Number(document.getElementById("targetPct").value) || 0,
         catatan: document.getElementById("catatanLomba").value,
         biaya: readBiayaTable().items.map(({ nama, vol, harga }) => ({ nama, vol, harga })),
         masuk: readMasukTable().items.map(({ nama, vol, terjual, harga }) => ({ nama, vol, terjual, harga })),
@@ -298,41 +284,29 @@
       const masuk = readMasukTable();
       const kelas = readKelasTable();
       const totalPengeluaran = biaya.total + kelas.totalHadiah;
-
-      const pctAktual = masuk.sumKuota > 0 ? ((masuk.sumTerjual / masuk.sumKuota) * 100) : 0;
-      const pctAktualLabel = Number(pctAktual.toFixed(1));
       const labaReal = masuk.totalRealisasiRp - totalPengeluaran;
+      const pctAktual = masuk.sumKuota > 0 ? Number(((masuk.sumTerjual / masuk.sumKuota) * 100).toFixed(1)) : 0;
+      const totalSisa = masuk.sumKuota - masuk.sumTerjual;
 
       document.getElementById("kBiaya").textContent = rp(totalPengeluaran);
       document.getElementById("kMasukFull").textContent = rp(masuk.totalKuotaRp);
-      document.getElementById("lblRealisasiCard").textContent = `Pemasukan Realisasi (${pctAktualLabel}% Terjual)`;
       document.getElementById("kMasukReal").textContent = rp(masuk.totalRealisasiRp);
 
       const elLabaReal = document.getElementById("kLabaReal");
       elLabaReal.textContent = rp(labaReal);
       elLabaReal.style.color = labaReal >= 0 ? "#16a34a" : "#dc2626";
 
-      const targetPct = Math.max(0, Math.min(100, Number(document.getElementById("targetPct").value) || 0));
-      const masukSimulasi = masuk.totalKuotaRp * (targetPct / 100);
-      const labaSimulasi = masukSimulasi - totalPengeluaran;
-      document.getElementById("simTargetText").textContent = `Simulasi ${targetPct}% = ${rp(masukSimulasi)} (Laba/Rugi: ${rp(labaSimulasi)}).`;
-
-      const bep = masuk.totalKuotaRp > 0 ? ((totalPengeluaran / masuk.totalKuotaRp) * 100).toFixed(1) : 0;
-      document.getElementById("bepText").textContent = `Titik impas (BEP): ${bep}% dari total kuota.`;
-
-      const totalSisa = masuk.sumKuota - masuk.sumTerjual;
       document.getElementById("rOps").textContent = rp(biaya.total);
       document.getElementById("rHadiah").textContent = rp(kelas.totalHadiah);
-      document.getElementById("rPctAktual").textContent = `${pctAktualLabel}%`;
+      document.getElementById("rPctAktual").textContent = `${pctAktual}%`;
       document.getElementById("rTerjual").textContent = `${masuk.sumTerjual.toLocaleString("id-ID")} / ${masuk.sumKuota.toLocaleString("id-ID")} (Sisa ${totalSisa.toLocaleString("id-ID")})`;
-      document.getElementById("rKelasKuota").textContent = `${kelas.totalKelas.toLocaleString("id-ID")} Kelas / ${masuk.sumKuota.toLocaleString("id-ID")} Tiket`;
 
       const elStatus = document.getElementById("rStatus");
       if (labaReal >= 0) {
-        elStatus.textContent = "AMAN (Surplus Realisasi)";
+        elStatus.textContent = "CUKUP / SURPLUS";
         elStatus.style.color = "#16a34a";
       } else {
-        elStatus.textContent = "PERHATIAN (Belum Menutup Pengeluaran)";
+        elStatus.textContent = "BELUM CUKUP";
         elStatus.style.color = "#dc2626";
       }
 
@@ -392,7 +366,6 @@
           data = { ...seed, ...saved };
         }
       } catch (e) {}
-      document.getElementById("targetPct").value = data.targetPct ?? 60;
       document.getElementById("catatanLomba").value = data.catatan ?? seed.catatan;
       data.biaya.forEach((item) => addRow("tblBiaya", item, false));
       data.masuk.forEach((item) => addMasukRow(item, false));
