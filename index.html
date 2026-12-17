@@ -3,20 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Family 77 Single Fighter - Dashboard RAB, Hadiah & Gantangan</title>
+  <title>Family 77 Single Fighter - Dashboard RAB, Hadiah & Realisasi</title>
   <style>
     * { box-sizing: border-box; }
     body { font-family: Arial, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #0f172a; }
-    .wrap { max-width: 1060px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+    .wrap { max-width: 1080px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
     .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 18px; }
     h1 { margin: 0; font-size: 24px; color: #0f172a; }
     .sub { margin: 4px 0 0; color: #475569; font-size: 14px; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    button { border: none; border-radius: 6px; padding: 8px 14px; font-size: 13px; cursor: pointer; color: #fff; background: #2563eb; }
+    button, label.btn-file { border: none; border-radius: 6px; padding: 8px 14px; font-size: 13px; cursor: pointer; color: #fff; background: #2563eb; display: inline-block; }
     button.green { background: #16a34a; }
     button.amber { background: #d97706; }
     button.gray { background: #475569; }
     button.red { background: #dc2626; padding: 5px 10px; }
+    label.btn-file { background: #0f766e; }
+    input[type="file"] { display: none; }
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
     .card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; }
     .card small { display: block; color: #475569; font-size: 12px; margin-bottom: 6px; }
@@ -28,9 +30,9 @@
     input[type="text"], input[type="number"] { width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; }
     .bep-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px 14px; border-radius: 8px; margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 14px; }
     .bep-box input { width: 80px; }
-    .rekap-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 14px; border-radius: 8px; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; font-size: 14px; }
+    .rekap-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 14px; border-radius: 8px; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 14px; }
     @media print {
-      .no-print, button { display: none !important; }
+      .no-print, button, label.btn-file { display: none !important; }
       body { background: #fff; padding: 0; }
       .wrap { box-shadow: none; }
     }
@@ -41,10 +43,12 @@
     <div class="header">
       <div>
         <h1>Family 77 Single Fighter</h1>
-        <div class="sub">Dashboard RAB Anggaran, Hadiah & Rekap Kontes Burung Berkicau</div>
+        <div class="sub">Dashboard RAB Anggaran, Hadiah & Realisasi Kontes Burung Berkicau</div>
       </div>
       <div class="actions no-print">
         <button class="amber" onclick="exportCSV()">Export CSV</button>
+        <button onclick="exportJSON()">Backup JSON</button>
+        <label class="btn-file">Restore JSON <input type="file" accept=".json" onchange="importJSON(event)"></label>
         <button class="green" onclick="window.print()">Cetak / PDF</button>
         <button class="gray" onclick="resetData()">Reset</button>
       </div>
@@ -89,15 +93,16 @@
       <thead>
         <tr>
           <th>Sumber Pemasukan</th>
-          <th style="width:95px">Jumlah</th>
-          <th style="width:155px">Harga (Rp)</th>
-          <th style="width:155px">Total (Rp)</th>
+          <th style="width:95px">Kuota</th>
+          <th style="width:105px">Terjual</th>
+          <th style="width:145px">Harga (Rp)</th>
+          <th style="width:155px">Total Kuota (Rp)</th>
           <th class="no-print" style="width:65px">Aksi</th>
         </tr>
       </thead>
       <tbody></tbody>
     </table>
-    <button class="no-print" onclick="addRow('tblMasuk')">+ Tambah Pemasukan</button>
+    <button class="no-print" onclick="addMasukRow()">+ Tambah Pemasukan</button>
 
     <h2>C. Simulasi Hadiah per Kelas (Juara 1–5)</h2>
     <table id="tblKelas">
@@ -126,14 +131,14 @@
     <div class="rekap-box">
       <div><strong>Total Operasional:</strong><br><span id="rOps">Rp 0</span></div>
       <div><strong>Total Hadiah Kelas:</strong><br><span id="rHadiah">Rp 0</span></div>
-      <div><strong>Rasio Hadiah vs Pemasukan Target:</strong><br><span id="rRasio">0%</span></div>
-      <div><strong>Estimasi Kuota Terjual (Target):</strong><br><span id="rKuota">0 / 0</span></div>
+      <div><strong>Pemasukan Realisasi (Terjual):</strong><br><span id="rRealisasi">Rp 0</span></div>
+      <div><strong>Total Tiket Terjual:</strong><br><span id="rTerjual">0 / 0</span></div>
       <div><strong>Status Target:</strong><br><span id="rStatus">-</span></div>
     </div>
   </div>
 
   <script>
-    const KEY = "family77_dashboard_rab_v4";
+    const KEY = "family77_dashboard_rab_v5";
     const rp = (n) => "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
 
     const seed = {
@@ -145,10 +150,10 @@
         { nama: "Perizinan, Keamanan & Konsumsi", vol: 1, harga: 3000000 }
       ],
       masuk: [
-        { nama: "Tiket Kelas Utama (1 Kelas x 40 Gantangan)", vol: 40, harga: 200000 },
-        { nama: "Tiket Kelas Menengah (10 Kelas x 40 Gantangan)", vol: 400, harga: 100000 },
-        { nama: "Tiket Kelas Reguler (10 Kelas x 40 Gantangan)", vol: 400, harga: 50000 },
-        { nama: "Sponsor / Sewa Stand Lapak", vol: 1, harga: 2000000 }
+        { nama: "Tiket Kelas Utama (1 Kelas x 40 Gantangan)", vol: 40, terjual: 24, harga: 200000 },
+        { nama: "Tiket Kelas Menengah (10 Kelas x 40 Gantangan)", vol: 400, terjual: 240, harga: 100000 },
+        { nama: "Tiket Kelas Reguler (10 Kelas x 40 Gantangan)", vol: 400, terjual: 240, harga: 50000 },
+        { nama: "Sponsor / Sewa Stand Lapak", vol: 1, terjual: 1, harga: 2000000 }
       ],
       kelas: [
         { nama: "Kelas Utama", jml: 1, j1: 2000000, j2: 1000000, j3: 500000, j45: 250000 },
@@ -170,6 +175,20 @@
       render(save);
     }
 
+    function addMasukRow(row = { nama: "", vol: 40, terjual: 0, harga: 50000 }, save = true) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" class="mnama" value="${row.nama}" oninput="saveData()"></td>
+        <td><input type="number" class="mvol" min="0" value="${row.vol}" oninput="render()"></td>
+        <td><input type="number" class="mterjual" min="0" value="${row.terjual ?? 0}" oninput="render()"></td>
+        <td><input type="number" class="mharga" min="0" value="${row.harga}" oninput="render()"></td>
+        <td class="msub">Rp 0</td>
+        <td class="no-print"><button class="red" onclick="this.closest('tr').remove(); render();">X</button></td>
+      `;
+      document.querySelector("#tblMasuk tbody").appendChild(tr);
+      render(save);
+    }
+
     function addKelasRow(k = { nama: "", jml: 1, j1: 0, j2: 0, j3: 0, j45: 0 }, save = true) {
       const tr = document.createElement("tr");
       tr.innerHTML = `
@@ -186,21 +205,42 @@
       render(save);
     }
 
-    function readTable(id) {
+    function readBiayaTable() {
       let total = 0;
-      let totalVol = 0;
       const items = [];
-      document.querySelectorAll(`#${id} tbody tr`).forEach((tr) => {
+      document.querySelectorAll("#tblBiaya tbody tr").forEach((tr) => {
         const nama = tr.querySelector(".nama").value;
         const vol = Number(tr.querySelector(".vol").value) || 0;
         const harga = Number(tr.querySelector(".harga").value) || 0;
         const sub = vol * harga;
         tr.querySelector(".sub").textContent = rp(sub);
         total += sub;
-        totalVol += vol;
         items.push({ nama, vol, harga, sub });
       });
-      return { total, totalVol, items };
+      return { total, items };
+    }
+
+    function readMasukTable() {
+      let totalKuotaRp = 0;
+      let totalRealisasiRp = 0;
+      let sumKuota = 0;
+      let sumTerjual = 0;
+      const items = [];
+      document.querySelectorAll("#tblMasuk tbody tr").forEach((tr) => {
+        const nama = tr.querySelector(".mnama").value;
+        const vol = Number(tr.querySelector(".mvol").value) || 0;
+        const terjual = Number(tr.querySelector(".mterjual").value) || 0;
+        const harga = Number(tr.querySelector(".mharga").value) || 0;
+        const subKuota = vol * harga;
+        const subReal = terjual * harga;
+        tr.querySelector(".msub").textContent = rp(subKuota);
+        totalKuotaRp += subKuota;
+        totalRealisasiRp += subReal;
+        sumKuota += vol;
+        sumTerjual += terjual;
+        items.push({ nama, vol, terjual, harga, subKuota, subReal });
+      });
+      return { totalKuotaRp, totalRealisasiRp, sumKuota, sumTerjual, items };
     }
 
     function readKelasTable() {
@@ -222,42 +262,44 @@
       return { totalHadiah, items };
     }
 
+    function getCurrentData() {
+      return {
+        targetPct: Number(document.getElementById("targetPct").value) || 0,
+        biaya: readBiayaTable().items.map(({ nama, vol, harga }) => ({ nama, vol, harga })),
+        masuk: readMasukTable().items.map(({ nama, vol, terjual, harga }) => ({ nama, vol, terjual, harga })),
+        kelas: readKelasTable().items.map(({ nama, jml, j1, j2, j3, j45 }) => ({ nama, jml, j1, j2, j3, j45 }))
+      };
+    }
+
     function saveData() {
-      const biaya = readTable("tblBiaya").items.map(({ nama, vol, harga }) => ({ nama, vol, harga }));
-      const masuk = readTable("tblMasuk").items.map(({ nama, vol, harga }) => ({ nama, vol, harga }));
-      const kelas = readKelasTable().items.map(({ nama, jml, j1, j2, j3, j45 }) => ({ nama, jml, j1, j2, j3, j45 }));
-      const targetPct = Number(document.getElementById("targetPct").value) || 0;
-      localStorage.setItem(KEY, JSON.stringify({ targetPct, biaya, masuk, kelas }));
+      localStorage.setItem(KEY, JSON.stringify(getCurrentData()));
     }
 
     function render(save = true) {
-      const biaya = readTable("tblBiaya");
-      const masuk = readTable("tblMasuk");
+      const biaya = readBiayaTable();
+      const masuk = readMasukTable();
       const kelas = readKelasTable();
       const totalPengeluaran = biaya.total + kelas.totalHadiah;
 
       const pct = Math.max(0, Math.min(100, Number(document.getElementById("targetPct").value) || 0));
-      const masukTarget = masuk.total * (pct / 100);
+      const masukTarget = masuk.totalKuotaRp * (pct / 100);
       const laba = masukTarget - totalPengeluaran;
 
       document.getElementById("kBiaya").textContent = rp(totalPengeluaran);
-      document.getElementById("kMasukFull").textContent = rp(masuk.total);
+      document.getElementById("kMasukFull").textContent = rp(masuk.totalKuotaRp);
       document.getElementById("kMasukTarget").textContent = rp(masukTarget);
 
       const elLaba = document.getElementById("kLaba");
       elLaba.textContent = rp(laba);
       elLaba.style.color = laba >= 0 ? "#16a34a" : "#dc2626";
 
-      const bep = masuk.total > 0 ? ((totalPengeluaran / masuk.total) * 100).toFixed(1) : 0;
-      document.getElementById("bepText").textContent = `Estimasi titik impas (BEP): ${bep}% dari pemasukan penuh.`;
+      const bep = masuk.totalKuotaRp > 0 ? ((totalPengeluaran / masuk.totalKuotaRp) * 100).toFixed(1) : 0;
+      document.getElementById("bepText").textContent = `Estimasi titik impas (BEP): ${bep}% dari total kuota penuh.`;
 
       document.getElementById("rOps").textContent = rp(biaya.total);
       document.getElementById("rHadiah").textContent = rp(kelas.totalHadiah);
-      const rasio = masukTarget > 0 ? ((kelas.totalHadiah / masukTarget) * 100).toFixed(1) : 0;
-      document.getElementById("rRasio").textContent = `${rasio}%`;
-
-      const estTerjual = Math.round(masuk.totalVol * (pct / 100));
-      document.getElementById("rKuota").textContent = `${estTerjual.toLocaleString("id-ID")} / ${masuk.totalVol.toLocaleString("id-ID")} unit`;
+      document.getElementById("rRealisasi").textContent = rp(masuk.totalRealisasiRp);
+      document.getElementById("rTerjual").textContent = `${masuk.sumTerjual.toLocaleString("id-ID")} / ${masuk.sumKuota.toLocaleString("id-ID")}`;
 
       const elStatus = document.getElementById("rStatus");
       if (laba >= 0) {
@@ -272,20 +314,45 @@
     }
 
     function exportCSV() {
-      const biaya = readTable("tblBiaya");
-      const masuk = readTable("tblMasuk");
+      const biaya = readBiayaTable();
+      const masuk = readMasukTable();
       const kelas = readKelasTable();
       const rows = [
-        "Kategori,Keterangan,Volume,Harga Satuan,Total",
-        ...biaya.items.map((r) => `Operasional,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.harga},${r.sub}`),
-        `Hadiah,Total Hadiah Semua Kelas,1,${kelas.totalHadiah},${kelas.totalHadiah}`,
-        ...masuk.items.map((r) => `Pemasukan,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.harga},${r.sub}`)
+        "Kategori,Keterangan,Kuota/Volume,Terjual,Harga Satuan,Total Kuota,Total Realisasi",
+        ...biaya.items.map((r) => `Operasional,"${r.nama.replace(/"/g, '""')}",${r.vol},,${r.harga},${r.sub},`),
+        `Hadiah,Total Hadiah Semua Kelas,1,,${kelas.totalHadiah},${kelas.totalHadiah},`,
+        ...masuk.items.map((r) => `Pemasukan,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.terjual},${r.harga},${r.subKuota},${r.subReal}`)
       ];
       const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "Family_77_Single_Fighter_RAB.csv";
       a.click();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(getCurrentData(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Family_77_Single_Fighter_Backup.json";
+      a.click();
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.biaya) && Array.isArray(parsed.masuk)) {
+            localStorage.setItem(KEY, JSON.stringify(parsed));
+            loadData();
+          }
+        } catch (err) {}
+      };
+      reader.readAsText(file);
+      event.target.value = "";
     }
 
     function loadData() {
@@ -301,7 +368,7 @@
       } catch (e) {}
       document.getElementById("targetPct").value = data.targetPct ?? 60;
       data.biaya.forEach((item) => addRow("tblBiaya", item, false));
-      data.masuk.forEach((item) => addRow("tblMasuk", item, false));
+      data.masuk.forEach((item) => addMasukRow(item, false));
       (data.kelas || []).forEach((item) => addKelasRow(item, false));
       render(true);
     }
