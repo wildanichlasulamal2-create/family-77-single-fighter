@@ -3,53 +3,76 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Family 77 Single Fighter - RAB Kontes Burung</title>
+  <title>Family 77 Single Fighter - Dashboard RAB</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #222; }
-    .container { max-width: 960px; margin: auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
-    .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
-    h1 { margin: 0 0 4px; color: #1f4e78; }
-    p.sub { margin: 0; color: #666; font-size: 14px; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-    th { background: #1f4e78; color: #fff; }
-    input[type="text"], input[type="number"] { width: 100%; box-sizing: border-box; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
-    button { background: #2f75b5; color: #fff; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-size: 13px; }
-    button:hover { opacity: 0.92; }
-    button.hapus { background: #c0392b; padding: 5px 10px; }
-    button.netral { background: #555; }
-    button.cetak { background: #1e7e34; }
-    button.csv { background: #d68910; }
-    .simulasi { background: #f0f4f8; padding: 12px 14px; border-radius: 6px; margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-    .simulasi input { width: 80px; }
-    .summary { background: #e2efda; padding: 14px; border-radius: 6px; margin-top: 12px; font-weight: bold; }
-    .summary div { display: flex; justify-content: space-between; margin: 6px 0; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #0f172a; }
+    .wrap { max-width: 980px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 24px; color: #0f172a; }
+    .sub { margin: 4px 0 0; color: #475569; font-size: 14px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button { border: none; border-radius: 6px; padding: 8px 14px; font-size: 13px; cursor: pointer; color: #fff; background: #2563eb; }
+    button.green { background: #16a34a; }
+    button.amber { background: #d97706; }
+    button.gray { background: #475569; }
+    button.red { background: #dc2626; padding: 5px 10px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; }
+    .card small { display: block; color: #475569; font-size: 12px; margin-bottom: 6px; }
+    .card strong { font-size: 18px; }
+    h2 { font-size: 17px; margin: 22px 0 10px; color: #1e293b; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+    th { background: #1e3a8a; color: #fff; font-size: 13px; }
+    input[type="text"], input[type="number"] { width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; }
+    .bep-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px; border-radius: 8px; margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; }
+    .bep-box input { width: 80px; }
     @media print {
-      button, .no-print { display: none !important; }
+      .no-print, button { display: none !important; }
       body { background: #fff; padding: 0; }
-      .container { box-shadow: none; }
+      .wrap { box-shadow: none; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="top-bar">
+  <div class="wrap">
+    <div class="header">
       <div>
         <h1>Family 77 Single Fighter</h1>
-        <p class="sub">RAB Anggaran Kontes Burung Berkicau (Otomatis Tersimpan di Browser)</p>
+        <div class="sub">Dashboard RAB Anggaran Kontes Burung Berkicau</div>
       </div>
-      <div class="no-print">
-        <button class="csv" onclick="exportCSV()">Export CSV</button>
-        <button class="cetak" onclick="window.print()">Cetak / PDF</button>
-        <button class="netral" onclick="resetData()">Reset Default</button>
+      <div class="actions no-print">
+        <button class="amber" onclick="exportCSV()">Export CSV</button>
+        <button class="green" onclick="window.print()">Cetak / PDF</button>
+        <button class="gray" onclick="resetData()">Reset</button>
       </div>
     </div>
 
-    <h3>A. Pengeluaran (Biaya)</h3>
-    <table id="tabelBiaya">
+    <div class="cards">
+      <div class="card">
+        <small>Total Pengeluaran</small>
+        <strong id="kBiaya">Rp 0</strong>
+      </div>
+      <div class="card">
+        <small>Total Pemasukan (100%)</small>
+        <strong id="kMasukFull">Rp 0</strong>
+      </div>
+      <div class="card">
+        <small>Estimasi Pemasukan (Target)</small>
+        <strong id="kMasukTarget">Rp 0</strong>
+      </div>
+      <div class="card">
+        <small>Proyeksi Laba / (Rugi)</small>
+        <strong id="kLaba">Rp 0</strong>
+      </div>
+    </div>
+
+    <h2>A. Pengeluaran (Biaya)</h2>
+    <table id="tblBiaya">
       <thead>
         <tr>
-          <th>Komponen Biaya</th>
+          <th>Komponen</th>
           <th style="width:95px">Volume</th>
           <th style="width:155px">Harga Satuan (Rp)</th>
           <th style="width:155px">Total (Rp)</th>
@@ -58,10 +81,10 @@
       </thead>
       <tbody></tbody>
     </table>
-    <button class="no-print" onclick="tambahBaris('tabelBiaya')">+ Tambah Biaya</button>
+    <button class="no-print" onclick="addRow('tblBiaya')">+ Tambah Biaya</button>
 
-    <h3 style="margin-top:24px">B. Pemasukan (Tiket & Sponsor)</h3>
-    <table id="tabelMasuk">
+    <h2>B. Pemasukan (Tiket & Sponsor)</h2>
+    <table id="tblMasuk">
       <thead>
         <tr>
           <th>Sumber Pemasukan</th>
@@ -73,28 +96,21 @@
       </thead>
       <tbody></tbody>
     </table>
-    <button class="no-print" onclick="tambahBaris('tabelMasuk')">+ Tambah Pemasukan</button>
+    <button class="no-print" onclick="addRow('tblMasuk')">+ Tambah Pemasukan</button>
 
-    <div class="simulasi no-print">
-      <label for="targetPersen"><strong>Target Tiket Terjual (%):</strong></label>
-      <input type="number" id="targetPersen" min="0" max="100" value="60" oninput="hitung()" />
-      <span id="infoBep" style="color:#1f4e78; font-size:13px;"></span>
-    </div>
-
-    <div class="summary">
-      <div><span>Total Pengeluaran:</span><span id="totBiaya">Rp 0</span></div>
-      <div><span>Total Pemasukan (100%):</span><span id="totMasukFull">Rp 0</span></div>
-      <div><span>Estimasi Pemasukan (Sesuai Target %):</span><span id="totMasukTarget">Rp 0</span></div>
-      <div><span>Estimasi Laba / (Rugi) Bersih:</span><span id="labaRugi">Rp 0</span></div>
+    <div class="bep-box no-print">
+      <label for="targetPct"><strong>Target Tiket Terjual (%):</strong></label>
+      <input type="number" id="targetPct" min="0" max="100" value="60" oninput="render()" />
+      <span id="bepText"></span>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "family77_rab_v2";
-    const formatRp = (n) => "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
+    const KEY = "family77_dashboard_rab_v1";
+    const rp = (n) => "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
 
-    const defaultData = {
-      targetPersen: 60,
+    const seed = {
+      targetPct: 60,
       biaya: [
         { nama: "Hadiah Uang Pembinaan", vol: 1, harga: 15000000 },
         { nama: "Piala / Tropi & Piagam", vol: 21, harga: 200000 },
@@ -110,105 +126,97 @@
       ]
     };
 
-    function tambahBaris(idTabel, item = { nama: "", vol: 1, harga: 0 }, simpan = true) {
-      const tbody = document.querySelector(`#${idTabel} tbody`);
+    function addRow(id, row = { nama: "", vol: 1, harga: 0 }, save = true) {
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td><input type="text" class="inp-nama" value="${item.nama}" placeholder="Keterangan..." oninput="simpanKeStorage()"></td>
-        <td><input type="number" class="inp-vol" min="0" value="${item.vol}" oninput="hitung()"></td>
-        <td><input type="number" class="inp-harga" min="0" value="${item.harga}" oninput="hitung()"></td>
-        <td class="subtotal">Rp 0</td>
-        <td class="no-print"><button class="hapus" onclick="this.closest('tr').remove(); hitung();">X</button></td>
+        <td><input type="text" class="nama" value="${row.nama}" oninput="saveData()"></td>
+        <td><input type="number" class="vol" min="0" value="${row.vol}" oninput="render()"></td>
+        <td><input type="number" class="harga" min="0" value="${row.harga}" oninput="render()"></td>
+        <td class="sub">Rp 0</td>
+        <td class="no-print"><button class="red" onclick="this.closest('tr').remove(); render();">X</button></td>
       `;
-      tbody.appendChild(tr);
-      hitung(simpan);
+      document.querySelector(`#${id} tbody`).appendChild(tr);
+      render(save);
     }
 
-    function ambilDataTabel(idTabel) {
+    function readTable(id) {
       let total = 0;
-      const rows = [];
-      document.querySelectorAll(`#${idTabel} tbody tr`).forEach(tr => {
-        const nama = tr.querySelector(".inp-nama").value;
-        const vol = Number(tr.querySelector(".inp-vol").value) || 0;
-        const harga = Number(tr.querySelector(".inp-harga").value) || 0;
+      const items = [];
+      document.querySelectorAll(`#${id} tbody tr`).forEach((tr) => {
+        const nama = tr.querySelector(".nama").value;
+        const vol = Number(tr.querySelector(".vol").value) || 0;
+        const harga = Number(tr.querySelector(".harga").value) || 0;
         const sub = vol * harga;
-        tr.querySelector(".subtotal").textContent = formatRp(sub);
+        tr.querySelector(".sub").textContent = rp(sub);
         total += sub;
-        rows.push({ nama, vol, harga, sub });
+        items.push({ nama, vol, harga, sub });
       });
-      return { total, rows };
+      return { total, items };
     }
 
-    function simpanKeStorage() {
-      const biayaData = ambilDataTabel("tabelBiaya").rows.map(({ nama, vol, harga }) => ({ nama, vol, harga }));
-      const masukData = ambilDataTabel("tabelMasuk").rows.map(({ nama, vol, harga }) => ({ nama, vol, harga }));
-      const targetPersen = Number(document.getElementById("targetPersen").value) || 0;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ targetPersen, biaya: biayaData, masuk: masukData }));
+    function saveData() {
+      const biaya = readTable("tblBiaya").items.map(({ nama, vol, harga }) => ({ nama, vol, harga }));
+      const masuk = readTable("tblMasuk").items.map(({ nama, vol, harga }) => ({ nama, vol, harga }));
+      const targetPct = Number(document.getElementById("targetPct").value) || 0;
+      localStorage.setItem(KEY, JSON.stringify({ targetPct, biaya, masuk }));
     }
 
-    function hitung(simpan = true) {
-      const biaya = ambilDataTabel("tabelBiaya");
-      const masuk = ambilDataTabel("tabelMasuk");
-      const targetPct = Math.max(0, Math.min(100, Number(document.getElementById("targetPersen").value) || 0));
+    function render(save = true) {
+      const biaya = readTable("tblBiaya");
+      const masuk = readTable("tblMasuk");
+      const pct = Math.max(0, Math.min(100, Number(document.getElementById("targetPct").value) || 0));
+      const masukTarget = masuk.total * (pct / 100);
+      const laba = masukTarget - biaya.total;
 
-      const masukTarget = masuk.total * (targetPct / 100);
-      const selisih = masukTarget - biaya.total;
+      document.getElementById("kBiaya").textContent = rp(biaya.total);
+      document.getElementById("kMasukFull").textContent = rp(masuk.total);
+      document.getElementById("kMasukTarget").textContent = rp(masukTarget);
 
-      document.getElementById("totBiaya").textContent = formatRp(biaya.total);
-      document.getElementById("totMasukFull").textContent = formatRp(masuk.total);
-      document.getElementById("totMasukTarget").textContent = formatRp(masukTarget);
+      const elLaba = document.getElementById("kLaba");
+      elLaba.textContent = rp(laba);
+      elLaba.style.color = laba >= 0 ? "#16a34a" : "#dc2626";
 
-      const elLaba = document.getElementById("labaRugi");
-      elLaba.textContent = formatRp(selisih);
-      elLaba.style.color = selisih >= 0 ? "#1e7e34" : "#c0392b";
+      const bep = masuk.total > 0 ? ((biaya.total / masuk.total) * 100).toFixed(1) : 0;
+      document.getElementById("bepText").textContent = `Estimasi titik impas (BEP): ${bep}% dari pemasukan penuh.`;
 
-      const bepPct = masuk.total > 0 ? ((biaya.total / masuk.total) * 100).toFixed(1) : 0;
-      document.getElementById("infoBep").textContent = `Titik impas (BEP) estimasi di sekitar ${bepPct}% dari total pemasukan penuh.`;
-
-      if (simpan) simpanKeStorage();
+      if (save) saveData();
     }
 
     function exportCSV() {
-      const biaya = ambilDataTabel("tabelBiaya");
-      const masuk = ambilDataTabel("tabelMasuk");
-      const lines = [
-        "Kategori,Keterangan,Volume/Jumlah,Harga Satuan,Total",
-        ...biaya.rows.map(r => `Pengeluaran,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.harga},${r.sub}`),
-        ...masuk.rows.map(r => `Pemasukan,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.harga},${r.sub}`),
-        `Ringkasan,Total Pengeluaran,,,${biaya.total}`,
-        `Ringkasan,Total Pemasukan (100%),,,${masuk.total}`
+      const biaya = readTable("tblBiaya");
+      const masuk = readTable("tblMasuk");
+      const rows = [
+        "Kategori,Keterangan,Volume,Harga Satuan,Total",
+        ...biaya.items.map((r) => `Pengeluaran,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.harga},${r.sub}`),
+        ...masuk.items.map((r) => `Pemasukan,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.harga},${r.sub}`)
       ];
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "RAB_Family_77_Single_Fighter.csv";
+      a.href = URL.createObjectURL(blob);
+      a.download = "Family_77_Single_Fighter_RAB.csv";
       a.click();
-      URL.revokeObjectURL(url);
     }
 
-    function muatData() {
-      document.querySelector("#tabelBiaya tbody").innerHTML = "";
-      document.querySelector("#tabelMasuk tbody").innerHTML = "";
-      let data = defaultData;
+    function loadData() {
+      document.querySelector("#tblBiaya tbody").innerHTML = "";
+      document.querySelector("#tblMasuk tbody").innerHTML = "";
+      let data = seed;
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (saved && Array.isArray(saved.biaya) && Array.isArray(saved.masuk)) {
-          data = saved;
-        }
+        const saved = JSON.parse(localStorage.getItem(KEY));
+        if (saved && Array.isArray(saved.biaya) && Array.isArray(saved.masuk)) data = saved;
       } catch (e) {}
-      document.getElementById("targetPersen").value = data.targetPersen ?? 60;
-      data.biaya.forEach(item => tambahBaris("tabelBiaya", item, false));
-      data.masuk.forEach(item => tambahBaris("tabelMasuk", item, false));
-      hitung(true);
+      document.getElementById("targetPct").value = data.targetPct ?? 60;
+      data.biaya.forEach((item) => addRow("tblBiaya", item, false));
+      data.masuk.forEach((item) => addRow("tblMasuk", item, false));
+      render(true);
     }
 
     function resetData() {
-      localStorage.removeItem(STORAGE_KEY);
-      muatData();
+      localStorage.removeItem(KEY);
+      loadData();
     }
 
-    muatData();
+    loadData();
   </script>
 </body>
 </html>
