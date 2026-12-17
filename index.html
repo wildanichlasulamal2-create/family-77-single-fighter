@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Family 77 Single Fighter - Dashboard RAB & Hadiah</title>
+  <title>Family 77 Single Fighter - Dashboard RAB, Hadiah & Rekap</title>
   <style>
     * { box-sizing: border-box; }
     body { font-family: Arial, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #0f172a; }
-    .wrap { max-width: 1020px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+    .wrap { max-width: 1040px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
     .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 18px; }
     h1 { margin: 0; font-size: 24px; color: #0f172a; }
     .sub { margin: 4px 0 0; color: #475569; font-size: 14px; }
@@ -26,8 +26,9 @@
     th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
     th { background: #1e3a8a; color: #fff; font-size: 13px; }
     input[type="text"], input[type="number"] { width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; }
-    .bep-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px; border-radius: 8px; margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; }
+    .bep-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px 14px; border-radius: 8px; margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 14px; }
     .bep-box input { width: 80px; }
+    .rekap-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 14px; border-radius: 8px; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; font-size: 14px; }
     @media print {
       .no-print, button { display: none !important; }
       body { background: #fff; padding: 0; }
@@ -40,7 +41,7 @@
     <div class="header">
       <div>
         <h1>Family 77 Single Fighter</h1>
-        <div class="sub">Dashboard RAB Anggaran & Hadiah Kontes Burung Berkicau</div>
+        <div class="sub">Dashboard RAB Anggaran, Hadiah & Rekap Kontes Burung Berkicau</div>
       </div>
       <div class="actions no-print">
         <button class="amber" onclick="exportCSV()">Export CSV</button>
@@ -51,7 +52,7 @@
 
     <div class="cards">
       <div class="card">
-        <small>Total Pengeluaran</small>
+        <small>Total Pengeluaran (Biaya + Hadiah)</small>
         <strong id="kBiaya">Rp 0</strong>
       </div>
       <div class="card">
@@ -68,7 +69,7 @@
       </div>
     </div>
 
-    <h2>A. Pengeluaran (Biaya)</h2>
+    <h2>A. Pengeluaran (Operasional & Perlengkapan)</h2>
     <table id="tblBiaya">
       <thead>
         <tr>
@@ -120,12 +121,18 @@
       <label for="targetPct"><strong>Target Tiket Terjual (%):</strong></label>
       <input type="number" id="targetPct" min="0" max="100" value="60" oninput="render()" />
       <span id="bepText"></span>
-      <span id="totalHadiahInfo" style="font-weight:bold; color:#0f172a;"></span>
+    </div>
+
+    <div class="rekap-box">
+      <div><strong>Total Operasional:</strong><br><span id="rOps">Rp 0</span></div>
+      <div><strong>Total Hadiah Kelas:</strong><br><span id="rHadiah">Rp 0</span></div>
+      <div><strong>Rasio Hadiah vs Pemasukan Target:</strong><br><span id="rRasio">0%</span></div>
+      <div><strong>Status Target:</strong><br><span id="rStatus">-</span></div>
     </div>
   </div>
 
   <script>
-    const KEY = "family77_dashboard_rab_v2";
+    const KEY = "family77_dashboard_rab_v3";
     const rp = (n) => "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
 
     const seed = {
@@ -240,7 +247,20 @@
 
       const bep = masuk.total > 0 ? ((totalPengeluaran / masuk.total) * 100).toFixed(1) : 0;
       document.getElementById("bepText").textContent = `Estimasi titik impas (BEP): ${bep}% dari pemasukan penuh.`;
-      document.getElementById("totalHadiahInfo").textContent = `| Total Hadiah Kelas: ${rp(kelas.totalHadiah)}`;
+
+      document.getElementById("rOps").textContent = rp(biaya.total);
+      document.getElementById("rHadiah").textContent = rp(kelas.totalHadiah);
+      const rasio = masukTarget > 0 ? ((kelas.totalHadiah / masukTarget) * 100).toFixed(1) : 0;
+      document.getElementById("rRasio").textContent = `${rasio}%`;
+
+      const elStatus = document.getElementById("rStatus");
+      if (laba >= 0) {
+        elStatus.textContent = "AMAN (Surplus di Target)";
+        elStatus.style.color = "#16a34a";
+      } else {
+        elStatus.textContent = "PERHATIAN (Defisit di Target)";
+        elStatus.style.color = "#dc2626";
+      }
 
       if (save) saveData();
     }
@@ -251,8 +271,8 @@
       const kelas = readKelasTable();
       const rows = [
         "Kategori,Keterangan,Volume,Harga Satuan,Total",
-        ...biaya.items.map((r) => `Pengeluaran,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.harga},${r.sub}`),
-        `Pengeluaran,Total Hadiah Semua Kelas,1,${kelas.totalHadiah},${kelas.totalHadiah}`,
+        ...biaya.items.map((r) => `Operasional,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.harga},${r.sub}`),
+        `Hadiah,Total Hadiah Semua Kelas,1,${kelas.totalHadiah},${kelas.totalHadiah}`,
         ...masuk.items.map((r) => `Pemasukan,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.harga},${r.sub}`)
       ];
       const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
