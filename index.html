@@ -1,3 +1,4 @@
+cat << 'EOF' > index.html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,7 +7,7 @@
   <title>Family 77 Single Fighter - RAB Kontes Burung</title>
   <style>
     body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #222; }
-    .container { max-width: 900px; margin: auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    .container { max-width: 960px; margin: auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
     .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
     h1 { margin: 0 0 4px; color: #1f4e78; }
     p.sub { margin: 0; color: #666; font-size: 14px; }
@@ -19,6 +20,7 @@
     button.hapus { background: #c0392b; padding: 5px 10px; }
     button.netral { background: #555; }
     button.cetak { background: #1e7e34; }
+    button.csv { background: #d68910; }
     .simulasi { background: #f0f4f8; padding: 12px 14px; border-radius: 6px; margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     .simulasi input { width: 80px; }
     .summary { background: #e2efda; padding: 14px; border-radius: 6px; margin-top: 12px; font-weight: bold; }
@@ -38,7 +40,8 @@
         <p class="sub">RAB Anggaran Kontes Burung Berkicau (Otomatis Tersimpan di Browser)</p>
       </div>
       <div class="no-print">
-        <button class="cetak" onclick="window.print()">Cetak / Simpan PDF</button>
+        <button class="csv" onclick="exportCSV()">Export CSV</button>
+        <button class="cetak" onclick="window.print()">Cetak / PDF</button>
         <button class="netral" onclick="resetData()">Reset Default</button>
       </div>
     </div>
@@ -88,7 +91,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "family77_rab_v1";
+    const STORAGE_KEY = "family77_rab_v2";
     const formatRp = (n) => "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
 
     const defaultData = {
@@ -132,14 +135,14 @@
         const sub = vol * harga;
         tr.querySelector(".subtotal").textContent = formatRp(sub);
         total += sub;
-        rows.push({ nama, vol, harga });
+        rows.push({ nama, vol, harga, sub });
       });
       return { total, rows };
     }
 
     function simpanKeStorage() {
-      const biayaData = ambilDataTabel("tabelBiaya").rows;
-      const masukData = ambilDataTabel("tabelMasuk").rows;
+      const biayaData = ambilDataTabel("tabelBiaya").rows.map(({ nama, vol, harga }) => ({ nama, vol, harga }));
+      const masukData = ambilDataTabel("tabelMasuk").rows.map(({ nama, vol, harga }) => ({ nama, vol, harga }));
       const targetPersen = Number(document.getElementById("targetPersen").value) || 0;
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ targetPersen, biaya: biayaData, masuk: masukData }));
     }
@@ -164,6 +167,25 @@
       document.getElementById("infoBep").textContent = `Titik impas (BEP) estimasi di sekitar ${bepPct}% dari total pemasukan penuh.`;
 
       if (simpan) simpanKeStorage();
+    }
+
+    function exportCSV() {
+      const biaya = ambilDataTabel("tabelBiaya");
+      const masuk = ambilDataTabel("tabelMasuk");
+      const lines = [
+        "Kategori,Keterangan,Volume/Jumlah,Harga Satuan,Total",
+        ...biaya.rows.map(r => `Pengeluaran,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.harga},${r.sub}`),
+        ...masuk.rows.map(r => `Pemasukan,"${r.nama.replace(/"/g, '""')}",${r.vol},${r.harga},${r.sub}`),
+        `Ringkasan,Total Pengeluaran,,,${biaya.total}`,
+        `Ringkasan,Total Pemasukan (100%),,,${masuk.total}`
+      ];
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "RAB_Family_77_Single_Fighter.csv";
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function muatData() {
@@ -191,3 +213,4 @@
   </script>
 </body>
 </html>
+EOF
