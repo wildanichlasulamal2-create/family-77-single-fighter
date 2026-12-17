@@ -63,16 +63,16 @@
         <strong id="kBiaya">Rp 0</strong>
       </div>
       <div class="card">
-        <small>Total Pemasukan (100%)</small>
+        <small>Total Kuota Pemasukan (100%)</small>
         <strong id="kMasukFull">Rp 0</strong>
       </div>
       <div class="card">
-        <small>Estimasi Pemasukan (Target)</small>
-        <strong id="kMasukTarget">Rp 0</strong>
+        <small id="lblRealisasiCard">Pemasukan Realisasi (0%)</small>
+        <strong id="kMasukReal">Rp 0</strong>
       </div>
       <div class="card">
-        <small>Proyeksi Laba / (Rugi)</small>
-        <strong id="kLaba">Rp 0</strong>
+        <small>Selisih Realisasi (Laba / Rugi)</small>
+        <strong id="kLabaReal">Rp 0</strong>
       </div>
     </div>
 
@@ -127,18 +127,19 @@
     <button class="no-print" onclick="addKelasRow()">+ Tambah Kelas</button>
 
     <div class="bep-box no-print">
-      <label for="targetPct"><strong>Target Tiket Terjual (%):</strong></label>
+      <label for="targetPct"><strong>Simulasi Target Tiket Terjual (%):</strong></label>
       <input type="number" id="targetPct" min="0" max="100" value="60" oninput="render()" />
+      <span id="simTargetText"></span>
       <span id="bepText"></span>
     </div>
 
     <div class="rekap-box">
       <div><strong>Total Operasional:</strong><br><span id="rOps">Rp 0</span></div>
       <div><strong>Total Hadiah Kelas:</strong><br><span id="rHadiah">Rp 0</span></div>
-      <div><strong>Pemasukan Realisasi (Terjual):</strong><br><span id="rRealisasi">Rp 0</span></div>
-      <div><strong>Selisih Realisasi vs Pengeluaran:</strong><br><span id="rSelisihReal">Rp 0</span></div>
-      <div><strong>Total Kelas & Kuota Tiket:</strong><br><span id="rKelasKuota">0 Kelas / 0 Tiket</span></div>
-      <div><strong>Status Target:</strong><br><span id="rStatus">-</span></div>
+      <div><strong>Persentase Terjual Aktual:</strong><br><span id="rPctAktual">0%</span></div>
+      <div><strong>Total Tiket Terjual / Sisa:</strong><br><span id="rTerjual">0 / 0 (Sisa 0)</span></div>
+      <div><strong>Total Kelas & Kuota:</strong><br><span id="rKelasKuota">0 Kelas / 0 Tiket</span></div>
+      <div><strong>Status Realisasi:</strong><br><span id="rStatus">-</span></div>
     </div>
 
     <div class="catatan-box">
@@ -148,7 +149,7 @@
   </div>
 
   <script>
-    const KEY = "family77_dashboard_rab_v8";
+    const KEY = "family77_dashboard_rab_v9";
     const rp = (n) => "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
 
     const seed = {
@@ -298,38 +299,40 @@
       const kelas = readKelasTable();
       const totalPengeluaran = biaya.total + kelas.totalHadiah;
 
-      const pct = Math.max(0, Math.min(100, Number(document.getElementById("targetPct").value) || 0));
-      const masukTarget = masuk.totalKuotaRp * (pct / 100);
-      const laba = masukTarget - totalPengeluaran;
-      const selisihReal = masuk.totalRealisasiRp - totalPengeluaran;
+      const pctAktual = masuk.sumKuota > 0 ? ((masuk.sumTerjual / masuk.sumKuota) * 100) : 0;
+      const pctAktualLabel = Number(pctAktual.toFixed(1));
+      const labaReal = masuk.totalRealisasiRp - totalPengeluaran;
 
       document.getElementById("kBiaya").textContent = rp(totalPengeluaran);
       document.getElementById("kMasukFull").textContent = rp(masuk.totalKuotaRp);
-      document.getElementById("kMasukTarget").textContent = rp(masukTarget);
+      document.getElementById("lblRealisasiCard").textContent = `Pemasukan Realisasi (${pctAktualLabel}% Terjual)`;
+      document.getElementById("kMasukReal").textContent = rp(masuk.totalRealisasiRp);
 
-      const elLaba = document.getElementById("kLaba");
-      elLaba.textContent = rp(laba);
-      elLaba.style.color = laba >= 0 ? "#16a34a" : "#dc2626";
+      const elLabaReal = document.getElementById("kLabaReal");
+      elLabaReal.textContent = rp(labaReal);
+      elLabaReal.style.color = labaReal >= 0 ? "#16a34a" : "#dc2626";
+
+      const targetPct = Math.max(0, Math.min(100, Number(document.getElementById("targetPct").value) || 0));
+      const masukSimulasi = masuk.totalKuotaRp * (targetPct / 100);
+      const labaSimulasi = masukSimulasi - totalPengeluaran;
+      document.getElementById("simTargetText").textContent = `Simulasi ${targetPct}% = ${rp(masukSimulasi)} (Laba/Rugi: ${rp(labaSimulasi)}).`;
 
       const bep = masuk.totalKuotaRp > 0 ? ((totalPengeluaran / masuk.totalKuotaRp) * 100).toFixed(1) : 0;
-      document.getElementById("bepText").textContent = `Estimasi titik impas (BEP): ${bep}% dari total kuota penuh.`;
+      document.getElementById("bepText").textContent = `Titik impas (BEP): ${bep}% dari total kuota.`;
 
+      const totalSisa = masuk.sumKuota - masuk.sumTerjual;
       document.getElementById("rOps").textContent = rp(biaya.total);
       document.getElementById("rHadiah").textContent = rp(kelas.totalHadiah);
-      document.getElementById("rRealisasi").textContent = rp(masuk.totalRealisasiRp);
-
-      const elSelisihReal = document.getElementById("rSelisihReal");
-      elSelisihReal.textContent = rp(selisihReal);
-      elSelisihReal.style.color = selisihReal >= 0 ? "#16a34a" : "#dc2626";
-
+      document.getElementById("rPctAktual").textContent = `${pctAktualLabel}%`;
+      document.getElementById("rTerjual").textContent = `${masuk.sumTerjual.toLocaleString("id-ID")} / ${masuk.sumKuota.toLocaleString("id-ID")} (Sisa ${totalSisa.toLocaleString("id-ID")})`;
       document.getElementById("rKelasKuota").textContent = `${kelas.totalKelas.toLocaleString("id-ID")} Kelas / ${masuk.sumKuota.toLocaleString("id-ID")} Tiket`;
 
       const elStatus = document.getElementById("rStatus");
-      if (laba >= 0) {
-        elStatus.textContent = "AMAN (Surplus di Target)";
+      if (labaReal >= 0) {
+        elStatus.textContent = "AMAN (Surplus Realisasi)";
         elStatus.style.color = "#16a34a";
       } else {
-        elStatus.textContent = "PERHATIAN (Defisit di Target)";
+        elStatus.textContent = "PERHATIAN (Belum Menutup Pengeluaran)";
         elStatus.style.color = "#dc2626";
       }
 
