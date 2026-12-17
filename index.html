@@ -6,105 +6,188 @@
   <title>Family 77 Single Fighter - RAB Kontes Burung</title>
   <style>
     body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #222; }
-    .container { max-width: 850px; margin: auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    .container { max-width: 900px; margin: auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
     h1 { margin: 0 0 4px; color: #1f4e78; }
-    p.sub { margin: 0 0 20px; color: #666; font-size: 14px; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    p.sub { margin: 0; color: #666; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
     th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
     th { background: #1f4e78; color: #fff; }
     input[type="text"], input[type="number"] { width: 100%; box-sizing: border-box; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
-    button { background: #2f75b5; color: #fff; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; }
+    button { background: #2f75b5; color: #fff; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-size: 13px; }
+    button:hover { opacity: 0.92; }
     button.hapus { background: #c0392b; padding: 5px 10px; }
-    .summary { background: #e2efda; padding: 14px; border-radius: 6px; margin-top: 16px; font-weight: bold; }
-    .summary div { display: flex; justify-content: space-between; margin: 4px 0; }
+    button.netral { background: #555; }
+    button.cetak { background: #1e7e34; }
+    .simulasi { background: #f0f4f8; padding: 12px 14px; border-radius: 6px; margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .simulasi input { width: 80px; }
+    .summary { background: #e2efda; padding: 14px; border-radius: 6px; margin-top: 12px; font-weight: bold; }
+    .summary div { display: flex; justify-content: space-between; margin: 6px 0; }
+    @media print {
+      button, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .container { box-shadow: none; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Family 77 Single Fighter</h1>
-    <p class="sub">Aplikasi RAB Anggaran Kontes Burung Berkicau</p>
+    <div class="top-bar">
+      <div>
+        <h1>Family 77 Single Fighter</h1>
+        <p class="sub">RAB Anggaran Kontes Burung Berkicau (Otomatis Tersimpan di Browser)</p>
+      </div>
+      <div class="no-print">
+        <button class="cetak" onclick="window.print()">Cetak / Simpan PDF</button>
+        <button class="netral" onclick="resetData()">Reset Default</button>
+      </div>
+    </div>
 
     <h3>A. Pengeluaran (Biaya)</h3>
     <table id="tabelBiaya">
       <thead>
         <tr>
-          <th>Komponen</th>
-          <th style="width:90px">Volume</th>
-          <th style="width:150px">Harga Satuan (Rp)</th>
-          <th style="width:150px">Total (Rp)</th>
-          <th style="width:70px">Aksi</th>
+          <th>Komponen Biaya</th>
+          <th style="width:95px">Volume</th>
+          <th style="width:155px">Harga Satuan (Rp)</th>
+          <th style="width:155px">Total (Rp)</th>
+          <th class="no-print" style="width:65px">Aksi</th>
         </tr>
       </thead>
       <tbody></tbody>
     </table>
-    <button onclick="tambahBaris('tabelBiaya')">+ Tambah Biaya</button>
+    <button class="no-print" onclick="tambahBaris('tabelBiaya')">+ Tambah Biaya</button>
 
     <h3 style="margin-top:24px">B. Pemasukan (Tiket & Sponsor)</h3>
     <table id="tabelMasuk">
       <thead>
         <tr>
-          <th>Sumber</th>
-          <th style="width:90px">Jumlah</th>
-          <th style="width:150px">Harga (Rp)</th>
-          <th style="width:150px">Total (Rp)</th>
-          <th style="width:70px">Aksi</th>
+          <th>Sumber Pemasukan</th>
+          <th style="width:95px">Jumlah</th>
+          <th style="width:155px">Harga (Rp)</th>
+          <th style="width:155px">Total (Rp)</th>
+          <th class="no-print" style="width:65px">Aksi</th>
         </tr>
       </thead>
       <tbody></tbody>
     </table>
-    <button onclick="tambahBaris('tabelMasuk')">+ Tambah Pemasukan</button>
+    <button class="no-print" onclick="tambahBaris('tabelMasuk')">+ Tambah Pemasukan</button>
+
+    <div class="simulasi no-print">
+      <label for="targetPersen"><strong>Target Tiket Terjual (%):</strong></label>
+      <input type="number" id="targetPersen" min="0" max="100" value="60" oninput="hitung()" />
+      <span id="infoBep" style="color:#1f4e78; font-size:13px;"></span>
+    </div>
 
     <div class="summary">
       <div><span>Total Pengeluaran:</span><span id="totBiaya">Rp 0</span></div>
-      <div><span>Total Pemasukan:</span><span id="totMasuk">Rp 0</span></div>
-      <div><span>Estimasi Laba / (Rugi):</span><span id="labaRugi">Rp 0</span></div>
+      <div><span>Total Pemasukan (100%):</span><span id="totMasukFull">Rp 0</span></div>
+      <div><span>Estimasi Pemasukan (Sesuai Target %):</span><span id="totMasukTarget">Rp 0</span></div>
+      <div><span>Estimasi Laba / (Rugi) Bersih:</span><span id="labaRugi">Rp 0</span></div>
     </div>
   </div>
 
   <script>
-    const formatRp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+    const STORAGE_KEY = "family77_rab_v1";
+    const formatRp = (n) => "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
 
-    function tambahBaris(idTabel, nama = "", vol = 1, harga = 0) {
+    const defaultData = {
+      targetPersen: 60,
+      biaya: [
+        { nama: "Hadiah Uang Pembinaan", vol: 1, harga: 15000000 },
+        { nama: "Piala / Tropi & Piagam", vol: 21, harga: 200000 },
+        { nama: "Honor Juri & Korlap", vol: 8, harga: 300000 },
+        { nama: "Sewa Lokasi, Tenda & Sound", vol: 1, harga: 5500000 },
+        { nama: "Perizinan, Keamanan & Konsumsi", vol: 1, harga: 3000000 }
+      ],
+      masuk: [
+        { nama: "Tiket Kelas Utama (1 Kelas x 40 Gantangan)", vol: 40, harga: 200000 },
+        { nama: "Tiket Kelas Menengah (10 Kelas x 40 Gantangan)", vol: 400, harga: 100000 },
+        { nama: "Tiket Kelas Reguler (10 Kelas x 40 Gantangan)", vol: 400, harga: 50000 },
+        { nama: "Sponsor / Sewa Stand Lapak", vol: 1, harga: 2000000 }
+      ]
+    };
+
+    function tambahBaris(idTabel, item = { nama: "", vol: 1, harga: 0 }, simpan = true) {
       const tbody = document.querySelector(`#${idTabel} tbody`);
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td><input type="text" value="${nama}" placeholder="Keterangan..."></td>
-        <td><input type="number" min="0" value="${vol}" oninput="hitung()"></td>
-        <td><input type="number" min="0" value="${harga}" oninput="hitung()"></td>
+        <td><input type="text" class="inp-nama" value="${item.nama}" placeholder="Keterangan..." oninput="simpanKeStorage()"></td>
+        <td><input type="number" class="inp-vol" min="0" value="${item.vol}" oninput="hitung()"></td>
+        <td><input type="number" class="inp-harga" min="0" value="${item.harga}" oninput="hitung()"></td>
         <td class="subtotal">Rp 0</td>
-        <td><button class="hapus" onclick="this.closest('tr').remove(); hitung();">X</button></td>
+        <td class="no-print"><button class="hapus" onclick="this.closest('tr').remove(); hitung();">X</button></td>
       `;
       tbody.appendChild(tr);
-      hitung();
+      hitung(simpan);
     }
 
-    function hitungTabel(idTabel) {
+    function ambilDataTabel(idTabel) {
       let total = 0;
+      const rows = [];
       document.querySelectorAll(`#${idTabel} tbody tr`).forEach(tr => {
-        const inputs = tr.querySelectorAll("input[type='number']");
-        const sub = (Number(inputs[0].value) || 0) * (Number(inputs[1].value) || 0);
+        const nama = tr.querySelector(".inp-nama").value;
+        const vol = Number(tr.querySelector(".inp-vol").value) || 0;
+        const harga = Number(tr.querySelector(".inp-harga").value) || 0;
+        const sub = vol * harga;
         tr.querySelector(".subtotal").textContent = formatRp(sub);
         total += sub;
+        rows.push({ nama, vol, harga });
       });
-      return total;
+      return { total, rows };
     }
 
-    function hitung() {
-      const biaya = hitungTabel("tabelBiaya");
-      const masuk = hitungTabel("tabelMasuk");
-      const selisih = masuk - biaya;
-      document.getElementById("totBiaya").textContent = formatRp(biaya);
-      document.getElementById("totMasuk").textContent = formatRp(masuk);
+    function simpanKeStorage() {
+      const biayaData = ambilDataTabel("tabelBiaya").rows;
+      const masukData = ambilDataTabel("tabelMasuk").rows;
+      const targetPersen = Number(document.getElementById("targetPersen").value) || 0;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ targetPersen, biaya: biayaData, masuk: masukData }));
+    }
+
+    function hitung(simpan = true) {
+      const biaya = ambilDataTabel("tabelBiaya");
+      const masuk = ambilDataTabel("tabelMasuk");
+      const targetPct = Math.max(0, Math.min(100, Number(document.getElementById("targetPersen").value) || 0));
+
+      const masukTarget = masuk.total * (targetPct / 100);
+      const selisih = masukTarget - biaya.total;
+
+      document.getElementById("totBiaya").textContent = formatRp(biaya.total);
+      document.getElementById("totMasukFull").textContent = formatRp(masuk.total);
+      document.getElementById("totMasukTarget").textContent = formatRp(masukTarget);
+
       const elLaba = document.getElementById("labaRugi");
       elLaba.textContent = formatRp(selisih);
       elLaba.style.color = selisih >= 0 ? "#1e7e34" : "#c0392b";
+
+      const bepPct = masuk.total > 0 ? ((biaya.total / masuk.total) * 100).toFixed(1) : 0;
+      document.getElementById("infoBep").textContent = `Titik impas (BEP) estimasi di sekitar ${bepPct}% dari total pemasukan penuh.`;
+
+      if (simpan) simpanKeStorage();
     }
 
-    tambahBaris("tabelBiaya", "Hadiah Uang Pembinaan", 1, 15000000);
-    tambahBaris("tabelBiaya", "Piala & Piagam", 20, 200000);
-    tambahBaris("tabelBiaya", "Honor Juri & Korlap", 8, 300000);
-    tambahBaris("tabelMasuk", "Tiket Kelas Menengah (40 Gantangan x 10 Kelas)", 400, 100000);
-    tambahBaris("tabelMasuk", "Sponsor / Lapak", 1, 2000000);
+    function muatData() {
+      document.querySelector("#tabelBiaya tbody").innerHTML = "";
+      document.querySelector("#tabelMasuk tbody").innerHTML = "";
+      let data = defaultData;
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && Array.isArray(saved.biaya) && Array.isArray(saved.masuk)) {
+          data = saved;
+        }
+      } catch (e) {}
+      document.getElementById("targetPersen").value = data.targetPersen ?? 60;
+      data.biaya.forEach(item => tambahBaris("tabelBiaya", item, false));
+      data.masuk.forEach(item => tambahBaris("tabelMasuk", item, false));
+      hitung(true);
+    }
+
+    function resetData() {
+      localStorage.removeItem(STORAGE_KEY);
+      muatData();
+    }
+
+    muatData();
   </script>
 </body>
 </html>
