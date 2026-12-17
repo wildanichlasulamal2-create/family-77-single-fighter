@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family 77 Single Fighter - RAB Kontes Burung</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #222; }
+    .container { max-width: 850px; margin: auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    h1 { margin: 0 0 4px; color: #1f4e78; }
+    p.sub { margin: 0 0 20px; color: #666; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #1f4e78; color: #fff; }
+    input[type="text"], input[type="number"] { width: 100%; box-sizing: border-box; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
+    button { background: #2f75b5; color: #fff; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; }
+    button.hapus { background: #c0392b; padding: 5px 10px; }
+    .summary { background: #e2efda; padding: 14px; border-radius: 6px; margin-top: 16px; font-weight: bold; }
+    .summary div { display: flex; justify-content: space-between; margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Family 77 Single Fighter</h1>
+    <p class="sub">Aplikasi RAB Anggaran Kontes Burung Berkicau</p>
+
+    <h3>A. Pengeluaran (Biaya)</h3>
+    <table id="tabelBiaya">
+      <thead>
+        <tr>
+          <th>Komponen</th>
+          <th style="width:90px">Volume</th>
+          <th style="width:150px">Harga Satuan (Rp)</th>
+          <th style="width:150px">Total (Rp)</th>
+          <th style="width:70px">Aksi</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button onclick="tambahBaris('tabelBiaya')">+ Tambah Biaya</button>
+
+    <h3 style="margin-top:24px">B. Pemasukan (Tiket & Sponsor)</h3>
+    <table id="tabelMasuk">
+      <thead>
+        <tr>
+          <th>Sumber</th>
+          <th style="width:90px">Jumlah</th>
+          <th style="width:150px">Harga (Rp)</th>
+          <th style="width:150px">Total (Rp)</th>
+          <th style="width:70px">Aksi</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button onclick="tambahBaris('tabelMasuk')">+ Tambah Pemasukan</button>
+
+    <div class="summary">
+      <div><span>Total Pengeluaran:</span><span id="totBiaya">Rp 0</span></div>
+      <div><span>Total Pemasukan:</span><span id="totMasuk">Rp 0</span></div>
+      <div><span>Estimasi Laba / (Rugi):</span><span id="labaRugi">Rp 0</span></div>
+    </div>
+  </div>
+
+  <script>
+    const formatRp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+    function tambahBaris(idTabel, nama = "", vol = 1, harga = 0) {
+      const tbody = document.querySelector(`#${idTabel} tbody`);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" value="${nama}" placeholder="Keterangan..."></td>
+        <td><input type="number" min="0" value="${vol}" oninput="hitung()"></td>
+        <td><input type="number" min="0" value="${harga}" oninput="hitung()"></td>
+        <td class="subtotal">Rp 0</td>
+        <td><button class="hapus" onclick="this.closest('tr').remove(); hitung();">X</button></td>
+      `;
+      tbody.appendChild(tr);
+      hitung();
+    }
+
+    function hitungTabel(idTabel) {
+      let total = 0;
+      document.querySelectorAll(`#${idTabel} tbody tr`).forEach(tr => {
+        const inputs = tr.querySelectorAll("input[type='number']");
+        const sub = (Number(inputs[0].value) || 0) * (Number(inputs[1].value) || 0);
+        tr.querySelector(".subtotal").textContent = formatRp(sub);
+        total += sub;
+      });
+      return total;
+    }
+
+    function hitung() {
+      const biaya = hitungTabel("tabelBiaya");
+      const masuk = hitungTabel("tabelMasuk");
+      const selisih = masuk - biaya;
+      document.getElementById("totBiaya").textContent = formatRp(biaya);
+      document.getElementById("totMasuk").textContent = formatRp(masuk);
+      const elLaba = document.getElementById("labaRugi");
+      elLaba.textContent = formatRp(selisih);
+      elLaba.style.color = selisih >= 0 ? "#1e7e34" : "#c0392b";
+    }
+
+    tambahBaris("tabelBiaya", "Hadiah Uang Pembinaan", 1, 15000000);
+    tambahBaris("tabelBiaya", "Piala & Piagam", 20, 200000);
+    tambahBaris("tabelBiaya", "Honor Juri & Korlap", 8, 300000);
+    tambahBaris("tabelMasuk", "Tiket Kelas Menengah (40 Gantangan x 10 Kelas)", 400, 100000);
+    tambahBaris("tabelMasuk", "Sponsor / Lapak", 1, 2000000);
+  </script>
+</body>
+</html>
