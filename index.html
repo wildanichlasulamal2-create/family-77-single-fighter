@@ -3,60 +3,84 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
   <title>Family 77 Single Fighter - Dashboard RAB & Realisasi</title>
   <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --navy: #0f172a;
+      --blue: #1d4ed8;
+      --green: #15803d;
+      --red: #dc2626;
+      --amber: #b45309;
+      --teal: #0f766e;
+    }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: linear-gradient(180deg, #e2e8f0 0%, #f1f5f9 180px, #f8fafc 100%);
+      background: var(--bg);
       margin: 0;
-      padding: 24px 16px;
-      color: #0f172a;
+      padding: 20px 14px 36px;
+      color: var(--ink);
       line-height: 1.45;
     }
-    .wrap {
-      max-width: 1160px;
+    .app-shell {
+      max-width: 1180px;
       margin: auto;
-      background: #ffffff;
-      padding: 28px;
-      border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-      border: 1px solid #e2e8f0;
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.09);
+      border: 1px solid var(--line);
+      overflow: hidden;
     }
-    .header {
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 20px 26px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 20px;
-      margin-bottom: 22px;
     }
-    .badge {
-      display: inline-block;
+    .app-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
-      color: #1d4ed8;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      padding: 3px 9px;
+      color: #93c5fd;
+      background: rgba(147, 197, 253, 0.14);
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
     }
     h1 {
       margin: 0;
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 800;
-      color: #0f172a;
       letter-spacing: -0.02em;
+      color: #fff;
     }
     .sub {
       margin: 4px 0 0;
-      color: #475569;
-      font-size: 14px;
+      color: #cbd5e1;
+      font-size: 13.5px;
     }
     .actions {
       display: flex;
@@ -66,102 +90,179 @@
     }
     button, label.btn-file {
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
       color: #fff;
-      background: #1d4ed8;
+      background: var(--blue);
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
     button:hover, label.btn-file:hover {
-      opacity: 0.92;
+      filter: brightness(1.08);
       transform: translateY(-1px);
     }
-    button.green { background: #15803d; }
-    button.amber { background: #b45309; }
-    button.gray { background: #334155; }
+    button:active, label.btn-file:active {
+      transform: translateY(0);
+    }
+    button.green { background: var(--green); }
+    button.amber { background: var(--amber); }
+    button.gray { background: #475569; }
     button.red {
-      background: #dc2626;
+      background: var(--red);
       padding: 6px 10px;
-      border-radius: 6px;
+      border-radius: 7px;
       font-size: 12px;
     }
     button.add-btn {
       background: #1e3a8a;
-      margin-top: 4px;
+      margin-top: 6px;
     }
-    label.btn-file { background: #0f766e; }
+    label.btn-file { background: var(--teal); }
     input[type="file"] { display: none; }
+
+    .jumpbar {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 26px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 15;
+    }
+    .jump-link {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      padding: 5px 11px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .jump-link:hover {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    .app-body {
+      padding: 24px 26px 28px;
+    }
 
     .cards {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
-      margin-bottom: 26px;
+      margin-bottom: 18px;
     }
     .card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-left: 4px solid #1e3a8a;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 4px solid #1e3a8a;
       border-radius: 12px;
       padding: 16px 18px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
     }
-    .card:nth-child(2) { border-left-color: #0284c7; }
-    .card:nth-child(3) { border-left-color: #0f766e; }
-    .card:nth-child(4) { border-left-color: #15803d; }
+    .card:nth-child(2) { border-top-color: #0284c7; }
+    .card:nth-child(3) { border-top-color: #0f766e; }
+    .card:nth-child(4) { border-top-color: #15803d; }
     .card small {
       display: block;
-      color: #64748b;
+      color: var(--muted);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 6px;
     }
     .card strong {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
-      color: #0f172a;
-      letter-spacing: -0.01em;
+      color: var(--ink);
+      letter-spacing: -0.015em;
     }
 
-    h2 {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 26px 0 12px;
-      color: #0f172a;
+    .sales-bar {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+    }
+    .sales-meta {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1d4ed8, #16a34a);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 26px 0 11px;
+      scroll-margin-top: 58px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
     }
     h2::before {
       content: "";
-      width: 4px;
+      width: 5px;
       height: 18px;
-      border-radius: 4px;
-      background: #1d4ed8;
+      border-radius: 999px;
+      background: var(--blue);
       display: inline-block;
     }
 
     .table-wrap {
       width: 100%;
       overflow-x: auto;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: var(--surface);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 640px;
+      min-width: 650px;
     }
     th, td {
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--line);
       border-right: 1px solid #f1f5f9;
       padding: 9px 10px;
       text-align: left;
@@ -171,7 +272,7 @@
     tr:last-child td { border-bottom: none; }
     tbody tr:hover { background: #f8fafc; }
     th {
-      background: #0f172a;
+      background: var(--navy);
       color: #f8fafc;
       font-size: 12px;
       font-weight: 700;
@@ -188,67 +289,80 @@
       width: 100%;
       padding: 7px 9px;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border-radius: 7px;
       font-size: 13px;
-      color: #0f172a;
+      color: var(--ink);
       background: #fff;
       font-family: inherit;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
       outline: none;
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
     }
     textarea {
-      min-height: 86px;
+      min-height: 90px;
       resize: vertical;
-      padding: 10px 12px;
+      padding: 11px 13px;
     }
 
     .rekap-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      padding: 16px 18px;
-      border-radius: 12px;
-      margin-top: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      padding: 16px;
+      border-radius: 14px;
+      margin-top: 18px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
+      gap: 12px;
       font-size: 14px;
     }
     .rekap-box > div {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 13px;
     }
     .rekap-box strong {
       display: block;
-      font-size: 12px;
-      color: #64748b;
-      margin-bottom: 4px;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 5px;
     }
     .rekap-box span {
-      font-weight: 700;
-      color: #0f172a;
+      font-weight: 800;
+      color: var(--ink);
     }
-    .catatan-box { margin-top: 20px; }
+    .catatan-box {
+      margin-top: 14px;
+      scroll-margin-top: 58px;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 10px 8px 24px; }
+      .topbar, .app-body { padding: 16px; }
+      .jumpbar { padding: 8px 16px; }
+      h1 { font-size: 21px; }
+    }
 
     @media print {
-      .no-print, button, label.btn-file { display: none !important; }
+      .no-print, .jumpbar, button, label.btn-file { display: none !important; }
       body { background: #fff; padding: 0; }
-      .wrap { box-shadow: none; border: none; padding: 0; }
+      .app-shell { box-shadow: none; border: none; border-radius: 0; }
+      .topbar { background: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .table-wrap { overflow: visible; border: 1px solid #cbd5e1; }
       textarea { border: none; padding: 0; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="header">
+  <div class="app-shell" id="top">
+    <div class="topbar">
       <div>
-        <div class="badge">Panitia Kontes</div>
+        <div class="app-tag"><span class="dot"></span> Dashboard Kontes • Auto-Save</div>
         <h1>Family 77 Single Fighter</h1>
         <div class="sub">Dashboard RAB Anggaran, Hadiah & Realisasi Kontes Burung Berkicau</div>
       </div>
@@ -261,97 +375,125 @@
       </div>
     </div>
 
-    <div class="cards">
-      <div class="card">
-        <small>Total Pengeluaran (Biaya + Hadiah)</small>
-        <strong id="kBiaya">Rp 0</strong>
+    <div class="jumpbar no-print">
+      <a class="jump-link" href="#top">Ringkasan</a>
+      <a class="jump-link" href="#sec-biaya">A. Pengeluaran</a>
+      <a class="jump-link" href="#sec-masuk">B. Pemasukan</a>
+      <a class="jump-link" href="#sec-kelas">C. Hadiah Kelas</a>
+      <a class="jump-link" href="#sec-catatan">D. Catatan</a>
+    </div>
+
+    <div class="app-body">
+      <div class="cards">
+        <div class="card">
+          <small>Total Pengeluaran (Biaya + Hadiah)</small>
+          <strong id="kBiaya">Rp 0</strong>
+        </div>
+        <div class="card">
+          <small>Total Kuota Pemasukan (Jika Penuh)</small>
+          <strong id="kMasukFull">Rp 0</strong>
+        </div>
+        <div class="card">
+          <small>Pemasukan Terjual (Realisasi)</small>
+          <strong id="kMasukReal">Rp 0</strong>
+        </div>
+        <div class="card">
+          <small>Sisa / Laba (Terjual − Pengeluaran)</small>
+          <strong id="kLabaReal">Rp 0</strong>
+        </div>
       </div>
-      <div class="card">
-        <small>Total Kuota Pemasukan (Jika Penuh)</small>
-        <strong id="kMasukFull">Rp 0</strong>
+
+      <div class="sales-bar">
+        <div class="sales-meta">
+          <span>Capaian Penjualan Tiket</span>
+          <span id="barInfo">0% (0 / 0)</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="barFill"></div>
+        </div>
       </div>
-      <div class="card">
-        <small>Pemasukan Terjual (Realisasi)</small>
-        <strong id="kMasukReal">Rp 0</strong>
+
+      <div class="section-head" id="sec-biaya">
+        <h2>A. Pengeluaran (Operasional & Perlengkapan)</h2>
       </div>
-      <div class="card">
-        <small>Sisa / Laba (Terjual − Pengeluaran)</small>
-        <strong id="kLabaReal">Rp 0</strong>
+      <div class="table-wrap">
+        <table id="tblBiaya">
+          <thead>
+            <tr>
+              <th>Komponen</th>
+              <th style="width:95px">Volume</th>
+              <th style="width:155px">Harga Satuan (Rp)</th>
+              <th style="width:155px">Total (Rp)</th>
+              <th class="no-print" style="width:65px">Aksi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
       </div>
-    </div>
+      <button class="no-print add-btn" onclick="addRow('tblBiaya')">+ Tambah Biaya</button>
 
-    <h2>A. Pengeluaran (Operasional & Perlengkapan)</h2>
-    <div class="table-wrap">
-      <table id="tblBiaya">
-        <thead>
-          <tr>
-            <th>Komponen</th>
-            <th style="width:95px">Volume</th>
-            <th style="width:155px">Harga Satuan (Rp)</th>
-            <th style="width:155px">Total (Rp)</th>
-            <th class="no-print" style="width:65px">Aksi</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <button class="no-print add-btn" onclick="addRow('tblBiaya')">+ Tambah Biaya</button>
+      <div class="section-head" id="sec-masuk">
+        <h2>B. Pemasukan (Tiket & Sponsor)</h2>
+      </div>
+      <div class="table-wrap">
+        <table id="tblMasuk">
+          <thead>
+            <tr>
+              <th>Sumber Pemasukan</th>
+              <th style="width:90px">Kuota</th>
+              <th style="width:95px">Terjual</th>
+              <th style="width:90px">Sisa</th>
+              <th style="width:140px">Harga (Rp)</th>
+              <th style="width:150px">Total Kuota (Rp)</th>
+              <th class="no-print" style="width:65px">Aksi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <button class="no-print add-btn" onclick="addMasukRow()">+ Tambah Pemasukan</button>
 
-    <h2>B. Pemasukan (Tiket & Sponsor)</h2>
-    <div class="table-wrap">
-      <table id="tblMasuk">
-        <thead>
-          <tr>
-            <th>Sumber Pemasukan</th>
-            <th style="width:90px">Kuota</th>
-            <th style="width:95px">Terjual</th>
-            <th style="width:90px">Sisa</th>
-            <th style="width:140px">Harga (Rp)</th>
-            <th style="width:150px">Total Kuota (Rp)</th>
-            <th class="no-print" style="width:65px">Aksi</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <button class="no-print add-btn" onclick="addMasukRow()">+ Tambah Pemasukan</button>
+      <div class="section-head" id="sec-kelas">
+        <h2>C. Simulasi Hadiah per Kelas (Juara 1–5)</h2>
+      </div>
+      <div class="table-wrap">
+        <table id="tblKelas">
+          <thead>
+            <tr>
+              <th>Nama Kelas</th>
+              <th style="width:95px">Jml Kelas</th>
+              <th style="width:125px">Juara 1 (Rp)</th>
+              <th style="width:125px">Juara 2 (Rp)</th>
+              <th style="width:125px">Juara 3 (Rp)</th>
+              <th style="width:125px">Juara 4–5 (Rp)</th>
+              <th style="width:150px">Total Hadiah</th>
+              <th class="no-print" style="width:65px">Aksi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <button class="no-print add-btn" onclick="addKelasRow()">+ Tambah Kelas</button>
 
-    <h2>C. Simulasi Hadiah per Kelas (Juara 1–5)</h2>
-    <div class="table-wrap">
-      <table id="tblKelas">
-        <thead>
-          <tr>
-            <th>Nama Kelas</th>
-            <th style="width:95px">Jml Kelas</th>
-            <th style="width:125px">Juara 1 (Rp)</th>
-            <th style="width:125px">Juara 2 (Rp)</th>
-            <th style="width:125px">Juara 3 (Rp)</th>
-            <th style="width:125px">Juara 4–5 (Rp)</th>
-            <th style="width:150px">Total Hadiah</th>
-            <th class="no-print" style="width:65px">Aksi</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <button class="no-print add-btn" onclick="addKelasRow()">+ Tambah Kelas</button>
+      <div class="rekap-box">
+        <div><strong>Total Operasional</strong><span id="rOps">Rp 0</span></div>
+        <div><strong>Total Hadiah Kelas</strong><span id="rHadiah">Rp 0</span></div>
+        <div><strong>Persentase Tiket Terjual</strong><span id="rPctAktual">0%</span></div>
+        <div><strong>Tiket Terjual / Sisa</strong><span id="rTerjual">0 / 0 (Sisa 0)</span></div>
+        <div><strong>Status Dana Terjual</strong><span id="rStatus">-</span></div>
+      </div>
 
-    <div class="rekap-box">
-      <div><strong>Total Operasional</strong><span id="rOps">Rp 0</span></div>
-      <div><strong>Total Hadiah Kelas</strong><span id="rHadiah">Rp 0</span></div>
-      <div><strong>Persentase Tiket Terjual</strong><span id="rPctAktual">0%</span></div>
-      <div><strong>Tiket Terjual / Sisa</strong><span id="rTerjual">0 / 0 (Sisa 0)</span></div>
-      <div><strong>Status Dana Terjual</strong><span id="rStatus">-</span></div>
-    </div>
-
-    <div class="catatan-box">
-      <h2>D. Catatan Lomba & Panitia</h2>
-      <textarea id="catatanLomba" placeholder="Tulis jadwal lomba, lokasi gantangan, pembagian tugas panitia, atau catatan penting lainnya..." oninput="saveData()"></textarea>
+      <div class="catatan-box" id="sec-catatan">
+        <div class="section-head" style="margin-top:8px;">
+          <h2>D. Catatan Lomba & Panitia</h2>
+        </div>
+        <textarea id="catatanLomba" placeholder="Tulis jadwal lomba, lokasi gantangan, pembagian tugas panitia, atau catatan penting lainnya..." oninput="saveData()"></textarea>
+      </div>
     </div>
   </div>
 
   <script>
-    const KEY = "family77_dashboard_rab_v11";
+    const KEY = "family77_dashboard_rab_v12";
     const rp = (n) => "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
 
     const seed = {
@@ -507,6 +649,10 @@
       const elLabaReal = document.getElementById("kLabaReal");
       elLabaReal.textContent = rp(labaReal);
       elLabaReal.style.color = labaReal >= 0 ? "#15803d" : "#dc2626";
+
+      const barWidth = Math.max(0, Math.min(100, pctAktual));
+      document.getElementById("barFill").style.width = `${barWidth}%`;
+      document.getElementById("barInfo").textContent = `${pctAktual}% (${masuk.sumTerjual.toLocaleString("id-ID")} / ${masuk.sumKuota.toLocaleString("id-ID")})`;
 
       document.getElementById("rOps").textContent = rp(biaya.total);
       document.getElementById("rHadiah").textContent = rp(kelas.totalHadiah);
