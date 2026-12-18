@@ -25,7 +25,7 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       background:
-        linear-gradient(rgba(15, 23, 42, 0.58), rgba(15, 23, 42, 0.72)),
+        linear-gradient(rgba(15, 23, 42, 0.28), rgba(15, 23, 42, 0.42)),
         url("./bg.jpeg") center / cover fixed no-repeat;
       margin: 0;
       padding: 20px 14px 36px;
@@ -361,6 +361,15 @@
       textarea { border: none; padding: 0; }
     }
   </style>
+
+<style id="bg-readability-fix">
+  body { color: #f8fafc; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75); }
+  .card, .panel, .box, .stat, .table-wrap, [class*="card"] {
+    background-color: rgba(15, 23, 42, 0.72) !important;
+    backdrop-filter: blur(4px);
+  }
+</style>
+
 </head>
 <body>
   <div class="app-shell" id="top">
