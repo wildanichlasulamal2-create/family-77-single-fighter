@@ -70,6 +70,8 @@
       border-radius: 50%;
       background: #4ade80;
     }
+    .dot.syncing { background: #fbbf24; }
+    .dot.offline { background: #f87171; }
     h1 {
       margin: 0;
       font-size: 25px;
@@ -362,7 +364,10 @@
   <div class="app-shell" id="top">
     <div class="topbar">
       <div>
-        <div class="app-tag"><span class="dot"></span> Dashboard Kontes • Auto-Save</div>
+        <div class="app-tag">
+          <span class="dot" id="syncDot"></span>
+          <span id="syncText">Dashboard Kontes • Sync Firebase</span>
+        </div>
         <h1>Family 77 Single Fighter</h1>
         <div class="sub">Dashboard RAB Anggaran, Hadiah & Realisasi Kontes Burung Berkicau</div>
       </div>
@@ -493,7 +498,7 @@
   </div>
 
   <script>
-    const KEY = "family77_dashboard_rab_v12";
+    const KEY = "family77_dashboard_rab_v12_firebase";
     const rp = (n) => "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
 
     const seed = {
@@ -517,12 +522,33 @@
       ]
     };
 
+    const emptyData = {
+      catatan: "",
+      biaya: [
+        { nama: "Piala / Tropi & Piagam", vol: 0, harga: 0 },
+        { nama: "Honor Juri & Korlap", vol: 0, harga: 0 },
+        { nama: "Sewa Lokasi, Tenda & Sound", vol: 0, harga: 0 },
+        { nama: "Perizinan, Keamanan & Konsumsi", vol: 0, harga: 0 }
+      ],
+      masuk: [
+        { nama: "Tiket Kelas Utama", vol: 0, terjual: 0, harga: 0 },
+        { nama: "Sponsor / Sewa Stand Lapak", vol: 0, terjual: 0, harga: 0 }
+      ],
+      kelas: [
+        { nama: "Kelas Utama", jml: 0, j1: 0, j2: 0, j3: 0, j45: 0 }
+      ]
+    };
+
+    function escapeAttr(val) {
+      return String(val ?? "").replace(/"/g, "&quot;");
+    }
+
     function addRow(id, row = { nama: "", vol: 1, harga: 0 }, save = true) {
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td><input type="text" class="nama" value="${row.nama}" oninput="saveData()"></td>
-        <td><input type="number" class="vol" min="0" value="${row.vol}" oninput="render()"></td>
-        <td><input type="number" class="harga" min="0" value="${row.harga}" oninput="render()"></td>
+        <td><input type="text" class="nama" value="${escapeAttr(row.nama)}" oninput="saveData()"></td>
+        <td><input type="number" class="vol" min="0" value="${row.vol ?? 0}" oninput="render()"></td>
+        <td><input type="number" class="harga" min="0" value="${row.harga ?? 0}" oninput="render()"></td>
         <td class="sub">Rp 0</td>
         <td class="no-print"><button class="red" onclick="this.closest('tr').remove(); render();">X</button></td>
       `;
@@ -533,11 +559,11 @@
     function addMasukRow(row = { nama: "", vol: 40, terjual: 0, harga: 50000 }, save = true) {
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td><input type="text" class="mnama" value="${row.nama}" oninput="saveData()"></td>
-        <td><input type="number" class="mvol" min="0" value="${row.vol}" oninput="render()"></td>
+        <td><input type="text" class="mnama" value="${escapeAttr(row.nama)}" oninput="saveData()"></td>
+        <td><input type="number" class="mvol" min="0" value="${row.vol ?? 0}" oninput="render()"></td>
         <td><input type="number" class="mterjual" min="0" value="${row.terjual ?? 0}" oninput="render()"></td>
         <td class="msisa">0</td>
-        <td><input type="number" class="mharga" min="0" value="${row.harga}" oninput="render()"></td>
+        <td><input type="number" class="mharga" min="0" value="${row.harga ?? 0}" oninput="render()"></td>
         <td class="msub">Rp 0</td>
         <td class="no-print"><button class="red" onclick="this.closest('tr').remove(); render();">X</button></td>
       `;
@@ -548,12 +574,12 @@
     function addKelasRow(k = { nama: "", jml: 1, j1: 0, j2: 0, j3: 0, j45: 0 }, save = true) {
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td><input type="text" class="knama" value="${k.nama}" oninput="saveData()"></td>
-        <td><input type="number" class="kjml" min="0" value="${k.jml}" oninput="render()"></td>
-        <td><input type="number" class="kj1" min="0" value="${k.j1}" oninput="render()"></td>
-        <td><input type="number" class="kj2" min="0" value="${k.j2}" oninput="render()"></td>
-        <td><input type="number" class="kj3" min="0" value="${k.j3}" oninput="render()"></td>
-        <td><input type="number" class="kj45" min="0" value="${k.j45}" oninput="render()"></td>
+        <td><input type="text" class="knama" value="${escapeAttr(k.nama)}" oninput="saveData()"></td>
+        <td><input type="number" class="kjml" min="0" value="${k.jml ?? 0}" oninput="render()"></td>
+        <td><input type="number" class="kj1" min="0" value="${k.j1 ?? 0}" oninput="render()"></td>
+        <td><input type="number" class="kj2" min="0" value="${k.j2 ?? 0}" oninput="render()"></td>
+        <td><input type="number" class="kj3" min="0" value="${k.j3 ?? 0}" oninput="render()"></td>
+        <td><input type="number" class="kj45" min="0" value="${k.j45 ?? 0}" oninput="render()"></td>
         <td class="ksub">Rp 0</td>
         <td class="no-print"><button class="red" onclick="this.closest('tr').remove(); render();">X</button></td>
       `;
@@ -620,18 +646,20 @@
       return { totalHadiah, items };
     }
 
-    function getCurrentData() {
+    window.getCurrentData = function () {
       return {
         catatan: document.getElementById("catatanLomba").value,
         biaya: readBiayaTable().items.map(({ nama, vol, harga }) => ({ nama, vol, harga })),
         masuk: readMasukTable().items.map(({ nama, vol, terjual, harga }) => ({ nama, vol, terjual, harga })),
         kelas: readKelasTable().items.map(({ nama, jml, j1, j2, j3, j45 }) => ({ nama, jml, j1, j2, j3, j45 }))
       };
-    }
+    };
 
-    function saveData() {
-      localStorage.setItem(KEY, JSON.stringify(getCurrentData()));
-    }
+    window.saveData = function () {
+      const data = window.getCurrentData();
+      localStorage.setItem(KEY, JSON.stringify(data));
+      if (window.__firebaseSync) window.__firebaseSync(data);
+    };
 
     function render(save = true) {
       const biaya = readBiayaTable();
@@ -668,7 +696,7 @@
         elStatus.style.color = "#dc2626";
       }
 
-      if (save) saveData();
+      if (save) window.saveData();
     }
 
     function exportCSV() {
@@ -689,7 +717,7 @@
     }
 
     function exportJSON() {
-      const blob = new Blob([JSON.stringify(getCurrentData(), null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(window.getCurrentData(), null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "Family_77_Single_Fighter_Backup.json";
@@ -705,7 +733,8 @@
           const parsed = JSON.parse(e.target.result);
           if (parsed && Array.isArray(parsed.biaya) && Array.isArray(parsed.masuk)) {
             localStorage.setItem(KEY, JSON.stringify(parsed));
-            loadData();
+            window.loadFromObject(parsed);
+            window.saveData();
           }
         } catch (err) {}
       };
@@ -713,10 +742,35 @@
       event.target.value = "";
     }
 
-    function loadData() {
+    window.loadFromObject = function (sourceData) {
+      const data = {
+        catatan: sourceData?.catatan ?? "",
+        biaya: Array.isArray(sourceData?.biaya) ? sourceData.biaya : [],
+        masuk: Array.isArray(sourceData?.masuk) ? sourceData.masuk : [],
+        kelas: Array.isArray(sourceData?.kelas) ? sourceData.kelas : []
+      };
       document.querySelector("#tblBiaya tbody").innerHTML = "";
       document.querySelector("#tblMasuk tbody").innerHTML = "";
       document.querySelector("#tblKelas tbody").innerHTML = "";
+      document.getElementById("catatanLomba").value = data.catatan;
+      data.biaya.forEach((item) => addRow("tblBiaya", item, false));
+      data.masuk.forEach((item) => addMasukRow(item, false));
+      data.kelas.forEach((item) => addKelasRow(item, false));
+      render(false);
+    };
+
+    window.resetData = function () {
+      if (!confirm("Reset semua nominal, kuota, dan hadiah menjadi 0 untuk semua yang melihat link ini?")) return;
+      localStorage.setItem(KEY, JSON.stringify(emptyData));
+      window.loadFromObject(emptyData);
+      if (window.__firebaseReset) {
+        window.__firebaseReset(emptyData);
+      } else {
+        window.saveData();
+      }
+    };
+
+    function loadInitialLocal() {
       let data = seed;
       try {
         const saved = JSON.parse(localStorage.getItem(KEY));
@@ -724,19 +778,79 @@
           data = { ...seed, ...saved };
         }
       } catch (e) {}
-      document.getElementById("catatanLomba").value = data.catatan ?? seed.catatan;
-      data.biaya.forEach((item) => addRow("tblBiaya", item, false));
-      data.masuk.forEach((item) => addMasukRow(item, false));
-      (data.kelas || []).forEach((item) => addKelasRow(item, false));
-      render(true);
+      window.loadFromObject(data);
     }
 
-    function resetData() {
-      localStorage.removeItem(KEY);
-      loadData();
+    loadInitialLocal();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBJdzPAcB1fmQ-QTUNng_S3xG--5mK-g4A",
+      authDomain: "family-77-single-fighter.firebaseapp.com",
+      databaseURL: "https://family-77-single-fighter-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "family-77-single-fighter",
+      storageBucket: "family-77-single-fighter.firebasestorage.app",
+      messagingSenderId: "157432903739",
+      appId: "1:157432903739:web:e39009cff1e79ac08b841e",
+      measurementId: "G-984WXQ3CR5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const docRef = ref(db, "family77/dashboard_rab");
+
+    const dotEl = document.getElementById("syncDot");
+    const textEl = document.getElementById("syncText");
+
+    let isApplyingRemote = false;
+    let saveTimer = null;
+
+    function setSyncStatus(state, label) {
+      dotEl.className = "dot" + (state ? " " + state : "");
+      textEl.textContent = label;
     }
 
-    loadData();
+    async function pushToFirebase(payload) {
+      setSyncStatus("syncing", "Dashboard Kontes • Menyimpan...");
+      try {
+        await set(docRef, { ...payload, updatedAt: Date.now() });
+        setSyncStatus("", "Dashboard Kontes • Tersinkron");
+      } catch (err) {
+        setSyncStatus("offline", "Dashboard Kontes • Gagal Sync");
+      }
+    }
+
+    window.__firebaseSync = function (data) {
+      if (isApplyingRemote) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        pushToFirebase(data);
+      }, 250);
+    };
+
+    window.__firebaseReset = async function (emptyPayload) {
+      clearTimeout(saveTimer);
+      await pushToFirebase(emptyPayload);
+    };
+
+    onValue(docRef, (snap) => {
+      const val = snap.val();
+      if (!val) {
+        setSyncStatus("", "Dashboard Kontes • Firebase Aktif");
+        return;
+      }
+      isApplyingRemote = true;
+      localStorage.setItem(KEY, JSON.stringify(val));
+      window.loadFromObject(val);
+      isApplyingRemote = false;
+      setSyncStatus("", "Dashboard Kontes • Tersinkron");
+    }, () => {
+      setSyncStatus("offline", "Dashboard Kontes • Offline / Cek Rules");
+    });
   </script>
 </body>
 </html>
